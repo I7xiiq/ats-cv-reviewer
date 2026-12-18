@@ -19,7 +19,6 @@
       --muted: #4b4943;
       --subtle: #78746c;
       --border: #d5d0c5;
-      --border-strong: #0b0b0b;
       --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
@@ -183,6 +182,11 @@
 
     .btn-primary:hover {
       opacity: 0.86;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -881,8 +885,8 @@
           <h2 class="section-title">Resume &amp; Job Match</h2>
         </div>
         <p class="section-note">
-          Drop your PDF resume and paste a target job description to validate your inputs before
-          wiring up the Python scoring engine.
+          Drop your PDF resume and paste a target job description to run live PDF parsing and
+          section checks directly through Python.
         </p>
       </div>
 
@@ -897,7 +901,7 @@
               <label class="upload-box" id="dropZone" for="cvFile">
                 <div class="upload-info">
                   <span class="upload-text" id="fileLabel">Drop your PDF resume here or click to browse</span>
-                  <span class="upload-hint" id="fileHint">Text-based PDFs parse most accurately. Max preview check: 10 MB.</span>
+                  <span class="upload-hint" id="fileHint">Text-based PDFs parse most accurately. Max size: 10 MB.</span>
                 </div>
                 <div class="upload-actions">
                   <button type="button" class="clear-btn" id="clearFileBtn">Remove</button>
@@ -926,13 +930,13 @@
 
             <div class="submit-row">
               <button type="submit" class="btn-primary">Run ATS Analysis</button>
-              <span class="status-note" id="inlineStatus">Frontend ready — Python API integration next.</span>
+              <span class="status-note" id="inlineStatus">Ready to parse your PDF resume.</span>
             </div>
           </form>
 
           <div class="preview-panel" id="previewPanel">
             <div class="preview-head">
-              <span>Input Validation Summary</span>
+              <span>Analysis Summary</span>
               <span class="preview-badge" id="previewBadge">READY</span>
             </div>
             <div class="preview-grid">
@@ -950,7 +954,7 @@
               </div>
               <div class="preview-kv">
                 <div class="preview-k">Pipeline Stage</div>
-                <div class="preview-v">UI Preview Mode</div>
+                <div class="preview-v">Live Python Parser</div>
               </div>
             </div>
             <p class="preview-message" id="previewMessage"></p>
@@ -1002,8 +1006,8 @@
             technical phrasing counts even when exact keywords vary across job postings.
           </p>
           <p class="side-caption">
-            <strong>Status:</strong> PDF parsing and section segmentation modules are implemented.
-            Keyword matching, XYZ checks, and API endpoints connect directly to this view.
+            <strong>Status:</strong> PDF parsing and section segmentation modules are active via Flask.
+            Keyword matching, XYZ checks, and semantic scoring plug into this report next.
           </p>
         </aside>
       </div>
@@ -1117,7 +1121,7 @@
           <span class="check-tag">Check 06</span>
           <h3 class="check-title">Local-First Privacy</h3>
           <p class="check-desc">
-            Personal PDF resumes stay excluded via .gitignore and are meant to be processed locally
+            Personal PDF resumes stay excluded via .gitignore and are processed locally
             without storing personal contact details in the repo.
           </p>
         </article>
@@ -1159,12 +1163,14 @@
     const wordCount = document.getElementById("wordCount");
     const presetButtons = document.querySelectorAll(".preset-btn");
     const form = document.getElementById("reviewForm");
+    const submitBtn = form.querySelector('button[type="submit"]');
     const inlineStatus = document.getElementById("inlineStatus");
     const previewPanel = document.getElementById("previewPanel");
     const previewBadge = document.getElementById("previewBadge");
     const summaryFile = document.getElementById("summaryFile");
     const summarySize = document.getElementById("summarySize");
     const summaryWords = document.getElementById("summaryWords");
+    const summaryStage = previewPanel.querySelectorAll(".preview-v")[3];
     const previewMessage = document.getElementById("previewMessage");
 
     let selectedFile = null;
@@ -1185,6 +1191,152 @@
       wordCount.textContent = count + (count === 1 ? " word" : " words");
     }
 
+    function clearLiveResults() {
+      const old = document.getElementById("liveResults");
+      if (old) old.remove();
+    }
+
+    function makeTag(text, solid) {
+      const tag = document.createElement("span");
+      tag.textContent = text;
+      tag.style.fontFamily = "var(--font-mono)";
+      tag.style.fontSize = "0.7rem";
+      tag.style.textTransform = "uppercase";
+      tag.style.letterSpacing = "0.05em";
+      tag.style.padding = "4px 8px";
+      tag.style.border = "1px solid var(--ink)";
+      tag.style.backgroundColor = solid ? "var(--ink)" : "var(--surface)";
+      tag.style.color = solid ? "var(--bg)" : "var(--ink)";
+      return tag;
+    }
+
+    function makeRowLabel(text) {
+      const el = document.createElement("div");
+      el.textContent = text;
+      el.style.fontFamily = "var(--font-mono)";
+      el.style.fontSize = "0.68rem";
+      el.style.textTransform = "uppercase";
+      el.style.letterSpacing = "0.06em";
+      el.style.color = "var(--subtle)";
+      el.style.marginBottom = "8px";
+      return el;
+    }
+
+    function renderLiveResults(data) {
+      clearLiveResults();
+
+      const wrapper = document.createElement("div");
+      wrapper.id = "liveResults";
+      wrapper.style.marginTop = "16px";
+      wrapper.style.paddingTop = "16px";
+      wrapper.style.borderTop = "1px solid var(--border)";
+      wrapper.style.display = "flex";
+      wrapper.style.flexDirection = "column";
+      wrapper.style.gap = "16px";
+
+      const stats = document.createElement("div");
+      stats.className = "preview-grid";
+      const metrics = [
+        ["Pages", String(data.page_count)],
+        ["Images", String(data.image_count)],
+        ["CV Words", String(data.cv_word_count)],
+        ["Scanned PDF", data.is_scanned ? "Yes (Warning)" : "No (Text OK)"]
+      ];
+      metrics.forEach(([k, v]) => {
+        const box = document.createElement("div");
+        box.className = "preview-kv";
+        const kEl = document.createElement("div");
+        kEl.className = "preview-k";
+        kEl.textContent = k;
+        const vEl = document.createElement("div");
+        vEl.className = "preview-v";
+        vEl.textContent = v;
+        box.appendChild(kEl);
+        box.appendChild(vEl);
+        stats.appendChild(box);
+      });
+      wrapper.appendChild(stats);
+
+      const foundWrap = document.createElement("div");
+      foundWrap.appendChild(makeRowLabel("Found Sections"));
+      const foundList = document.createElement("div");
+      foundList.style.display = "flex";
+      foundList.style.flexWrap = "wrap";
+      foundList.style.gap = "6px";
+      if (data.found_sections.length) {
+        data.found_sections.forEach((s) => foundList.appendChild(makeTag(s, false)));
+      } else {
+        foundList.appendChild(makeTag("None detected", false));
+      }
+      foundWrap.appendChild(foundList);
+      wrapper.appendChild(foundWrap);
+
+      const missingWrap = document.createElement("div");
+      missingWrap.appendChild(makeRowLabel("Missing Essential"));
+      const missingList = document.createElement("div");
+      missingList.style.display = "flex";
+      missingList.style.flexWrap = "wrap";
+      missingList.style.gap = "6px";
+      if (data.missing_sections.length) {
+        data.missing_sections.forEach((s) => missingList.appendChild(makeTag(s, true)));
+      } else {
+        missingList.appendChild(makeTag("All essential sections found", false));
+      }
+      missingWrap.appendChild(missingList);
+      wrapper.appendChild(missingWrap);
+
+      const entries = Object.entries(data.sections || {});
+      if (entries.length) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Inspect Extracted Sections (" + entries.length + ")";
+        summary.style.fontFamily = "var(--font-mono)";
+        summary.style.fontSize = "0.72rem";
+        summary.style.textTransform = "uppercase";
+        summary.style.letterSpacing = "0.06em";
+        summary.style.cursor = "pointer";
+        summary.style.fontWeight = "600";
+        details.appendChild(summary);
+
+        const list = document.createElement("div");
+        list.style.marginTop = "12px";
+        list.style.display = "flex";
+        list.style.flexDirection = "column";
+        list.style.gap = "10px";
+
+        entries.forEach(([name, info]) => {
+          const item = document.createElement("div");
+          item.style.padding = "12px";
+          item.style.backgroundColor = "var(--surface)";
+          item.style.border = "1px solid var(--border)";
+
+          const title = document.createElement("div");
+          title.textContent = name.toUpperCase() + " (" + info.chars + " chars)";
+          title.style.fontFamily = "var(--font-mono)";
+          title.style.fontSize = "0.7rem";
+          title.style.fontWeight = "600";
+          title.style.marginBottom = "6px";
+
+          const text = document.createElement("pre");
+          text.textContent = info.preview;
+          text.style.fontFamily = "var(--font-sans)";
+          text.style.fontSize = "0.82rem";
+          text.style.color = "var(--muted)";
+          text.style.whiteSpace = "pre-wrap";
+          text.style.wordBreak = "break-word";
+
+          item.appendChild(title);
+          item.appendChild(text);
+          list.appendChild(item);
+        });
+
+        details.appendChild(list);
+        wrapper.appendChild(details);
+      }
+
+      previewPanel.appendChild(wrapper);
+    }
+
     function applyFile(file) {
       if (!file) return;
       if (!file.name.toLowerCase().endsWith(".pdf")) {
@@ -1192,7 +1344,7 @@
         return;
       }
       if (file.size > 10 * 1024 * 1024) {
-        inlineStatus.textContent = "File exceeds the 10 MB preview check.";
+        inlineStatus.textContent = "File exceeds the 10 MB limit.";
         return;
       }
       selectedFile = file;
@@ -1200,7 +1352,7 @@
       fileHint.textContent = "PDF attached and ready for parsing (" + formatBytes(file.size) + ").";
       fileMeta.textContent = "Valid PDF selected";
       clearFileBtn.style.display = "inline-block";
-      inlineStatus.textContent = "Resume loaded. Add a job description and run preview.";
+      inlineStatus.textContent = "Resume loaded. Click Run ATS Analysis.";
     }
 
     function clearFile(e) {
@@ -1209,10 +1361,11 @@
       selectedFile = null;
       cvInput.value = "";
       fileLabel.textContent = "Drop your PDF resume here or click to browse";
-      fileHint.textContent = "Text-based PDFs parse most accurately. Max preview check: 10 MB.";
+      fileHint.textContent = "Text-based PDFs parse most accurately. Max size: 10 MB.";
       fileMeta.textContent = "Single-column PDF recommended";
       clearFileBtn.style.display = "none";
       previewPanel.classList.remove("visible");
+      clearLiveResults();
       inlineStatus.textContent = "Resume removed.";
     }
 
@@ -1234,8 +1387,7 @@
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
       dropZone.classList.remove("drag-active");
-      const file = e.dataTransfer.files[0];
-      applyFile(file);
+      applyFile(e.dataTransfer.files[0]);
     });
 
     jdText.addEventListener("input", () => {
@@ -1256,34 +1408,70 @@
       });
     });
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const words = countWords(jdText.value);
 
       if (!selectedFile) {
+        clearLiveResults();
         previewPanel.classList.add("visible");
         previewBadge.textContent = "MISSING PDF";
         summaryFile.textContent = "None selected";
         summarySize.textContent = "-";
         summaryWords.textContent = words + (words === 1 ? " word" : " words");
+        summaryStage.textContent = "Waiting for PDF";
         previewMessage.textContent = "Upload a PDF resume first so the parser module can inspect its text blocks and section headers.";
         inlineStatus.textContent = "Please attach a PDF resume first.";
         return;
       }
 
-      previewPanel.classList.add("visible");
-      previewBadge.textContent = words > 0 ? "INPUTS READY" : "NO JD";
-      summaryFile.textContent = selectedFile.name;
-      summarySize.textContent = formatBytes(selectedFile.size);
-      summaryWords.textContent = words + (words === 1 ? " word" : " words");
+      const formData = new FormData();
+      formData.append("cv", selectedFile);
+      formData.append("jd", jdText.value);
 
-      if (words === 0) {
-        previewMessage.textContent = "Your PDF is validated, and no job description was pasted yet. Once the Python backend is connected, structure and XYZ checks can still run, while keyword and semantic matching require a target JD.";
-      } else {
-        previewMessage.textContent = "Both inputs passed frontend checks. Connect Flask or FastAPI to route this PDF through app/parser.py, app/sections.py, app/keywords.py, app/rules.py, app/matcher.py, and app/scorer.py for live scoring.";
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Analyzing...";
+      inlineStatus.textContent = "Parsing PDF with PyMuPDF...";
+
+      try {
+        const response = await fetch("/analyze", {
+          method: "POST",
+          body: formData
+        });
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "Analysis failed.");
+        }
+
+        previewPanel.classList.add("visible");
+        previewBadge.textContent = data.is_scanned ? "SCANNED PDF" : "PARSED";
+        summaryFile.textContent = data.filename;
+        summarySize.textContent = formatBytes(selectedFile.size);
+        summaryWords.textContent = data.jd_word_count + (data.jd_word_count === 1 ? " word" : " words");
+        summaryStage.textContent = data.is_scanned ? "Low text detected" : "Live Python Parser";
+        previewMessage.textContent = data.is_scanned
+          ? "Very little text was extracted. This PDF looks scanned or image-based, which many ATS parsers cannot read."
+          : "Extraction and section segmentation completed. Keyword matching and XYZ scoring will plug into this same report next.";
+
+        renderLiveResults(data);
+        inlineStatus.textContent = "Analysis complete.";
+      } catch (err) {
+        clearLiveResults();
+        previewPanel.classList.add("visible");
+        previewBadge.textContent = "ERROR";
+        summaryFile.textContent = selectedFile.name;
+        summarySize.textContent = formatBytes(selectedFile.size);
+        summaryWords.textContent = words + (words === 1 ? " word" : " words");
+        summaryStage.textContent = "Connection Issue";
+        previewMessage.textContent = err.message === "Failed to fetch"
+          ? "Server is not reachable. Run 'python server.py' in your terminal and open http://127.0.0.1:5000."
+          : err.message;
+        inlineStatus.textContent = "Could not analyze PDF.";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Run ATS Analysis";
       }
-
-      inlineStatus.textContent = "Validation complete — ready to connect backend API.";
     });
   </script>
 </body>
