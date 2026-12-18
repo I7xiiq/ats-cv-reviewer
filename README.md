@@ -2,89 +2,106 @@
 
 # SIGNALCV
 
-**Local-first, modular ATS resume reviewer built for tech, data, and AI roles.**
+**Local-first, explainable ATS resume reviewer for tech, data, and AI roles.**
 
-`BY | AHMED MAGD`
+Upload a PDF resume, paste a job description, and get a transparent score, the exact skills you're missing, and a prioritized edit checklist, all on your own machine.
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-0b0b0b?style=flat-square&logo=python&logoColor=f4f1ea)
-![Flask](https://img.shields.io/badge/Flask-Web%20API-0b0b0b?style=flat-square&logo=flask&logoColor=f4f1ea)
+![Flask](https://img.shields.io/badge/Flask-3.1-0b0b0b?style=flat-square&logo=flask&logoColor=f4f1ea)
 ![PyMuPDF](https://img.shields.io/badge/PyMuPDF-PDF%20Engine-0b0b0b?style=flat-square)
-![Taxonomy](https://img.shields.io/badge/Skills%20Taxonomy-129%20Tech%20%26%20AI-0b0b0b?style=flat-square)
+![Skills](https://img.shields.io/badge/Skills%20Taxonomy-129%20Tech%20%26%20AI-0b0b0b?style=flat-square)
 ![Privacy](https://img.shields.io/badge/Privacy-Local--First-0b0b0b?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-0b0b0b?style=flat-square)
 
-[Screenshots](#screenshots) · [Features](#key-features) · [Architecture](#architecture) · [Scoring](#scoring-methodology) · [Quick Start](#quick-start) · [API](#api-reference) · [Roadmap](#roadmap)
+[Demo](#demo) · [Features](#key-features) · [How it works](#how-it-works) · [Scoring](#scoring-methodology) · [Quick Start](#quick-start) · [API](#api-reference) · [Limitations](#known-limitations) · [Roadmap](#roadmap)
 
 </div>
 
 ---
 
-## Overview
+## Why SIGNALCV?
 
-**SIGNALCV** analyzes PDF resumes against target job descriptions completely locally — without storing uploaded files or calling external paid APIs. It parses raw PDF text blocks in reading order, detects standard resume sections, matches technical skills using alias rules, audits bullet points against Harvard and Google XYZ guidelines, and returns a prioritized edit checklist through a minimal off-white web interface.
+Most online "ATS checkers" are black boxes: they upload your resume to a server, return a number, and never explain it. SIGNALCV takes the opposite approach:
 
-Built specifically for **software engineering, data analysis, and AI/ML** candidates who want transparent, explainable feedback instead of a black-box score.
+- **Private:** your resume never leaves your computer. No external APIs, no stored files.
+- **Explainable:** every point of the score traces back to a rule, a weight, or a matched skill you can see.
+- **Actionable:** instead of just "62%", you get the specific skills to add, the weak bullets to rewrite, and the parsing problems to fix.
+- **Built for tech resumes:** a 129-skill taxonomy covering software, data, and AI/ML, with alias handling (`k8s` = `Kubernetes`, `sklearn` = `scikit-learn`).
+
+> **Note:** SIGNALCV is a heuristic *resume readiness* tool. Real ATS platforms (Workday, Greenhouse, Lever...) don't publish a universal scoring formula, so treat the score as guidance for improving your resume, not as a prediction of any specific employer's system.
 
 ---
 
-## Screenshots
+## Demo
 
-Demo run using a synthetic sample resume (`Sample ATS Resume - Karim Hassan.pdf`, 1 page, 364 words, 0 images) scored against a 92-word *Data Platform & MLOps Engineer* job description (**`50% — MODERATE MATCH`**).
+Demo run using a synthetic sample resume (`Sample ATS Resume - Karim Hassan.pdf`: 1 page, 364 words, 0 images) scored against a 92-word *Data Platform & MLOps Engineer* job description. Result: **50%, Moderate Match**.
 
-### 1. Workspace — Resume Upload & Job Description
-![SIGNALCV Workspace — PDF upload and target job description input](docs/workspace.png)
+### 1. Workspace: resume upload and job description
 
-### 2. Score Breakdown & Skill Gap Analysis
-![SIGNALCV Score Report — 50% Moderate Match with matched and missing skills](docs/report-score.png)
+Drag and drop a PDF, paste a job description (or pick a built-in sample: *AI / ML Intern*, *Data Analyst*, *Python Backend*), and run the analysis.
 
-### 3. Prioritized Edits & Parsing Audit
-![SIGNALCV Action Plan — prioritized edits and section audit](docs/report-audit.png)
+![SIGNALCV workspace with PDF upload and job description input](docs/workspace.png)
+
+### 2. Score breakdown and skill gap analysis
+
+The overall score is split into four weighted dimensions, followed by the skills the job asks for that your resume is missing (12 of 22 here) and the ones it already covers.
+
+![SIGNALCV score report showing 50% moderate match with matched and missing skills](docs/report-score.png)
+
+### 3. Prioritized edits and parsing audit
+
+Edits are ranked `HIGH` / `MEDIUM` / `LOW`, and a parsing audit shows what the parser actually saw: scanned or not, sections found, missing essentials, and the raw extracted text.
+
+![SIGNALCV action plan with prioritized edits and section audit](docs/report-audit.png)
 
 ---
 
 ## Key Features
 
-- **Block-Level PDF Parsing (`PyMuPDF`):** Extracts text blocks sorted by visual coordinates, counts embedded images, and flags scanned or image-only PDFs that automated ATS parsers typically drop.
-- **Resilient Section Segmentation:** Normalizes unicode ligatures, spaced headings, and trailing dates/delimiters to detect `summary`, `education`, `experience`, `projects`, `skills`, `certifications`, and `activities`.
-- **Alias-Aware Skill Matching (129 Canonical Skills):** Recognizes real-world equivalents (e.g., `NLP` ↔ `Natural Language Processing`, `sklearn` ↔ `scikit-learn`, `RAG` ↔ `Retrieval-Augmented Generation`, `k8s` ↔ `Kubernetes`), handles case-sensitive tokens (`C`, `R`, `Go`), and corrects common PDF font glitches (e.g., `Al` → `AI`, `GPT-40` → `GPT-4o`).
-- **Context Similarity Engine:** Computes sublinear TF cosine similarity over unigrams and bigrams blended with JD term recall to measure alignment beyond exact skill tags.
-- **Harvard & Google XYZ Bullet Auditor:** Evaluates action verbs, measurable metrics (`%`, `$`, multipliers, counts, latency/time), bullet length, passive phrases, duplicate adjacent words, and contact links.
-- **Prioritized Action Plan:** Outputs categorized edits (`HIGH`, `MEDIUM`, `LOW`) along with weak bullets flagged for rewriting.
-- **Two Analysis Modes:** Full **JD-Match Mode** (when a job description is pasted) and **CV-Only Audit Mode** (when no job description is provided).
-- **Local-First Privacy:** Uploaded PDFs are written to a temporary file during parsing and immediately deleted in a `finally` block. Personal PDFs inside `data/` are excluded via `.gitignore`.
+- **Block-level PDF parsing (PyMuPDF):** extracts text blocks in visual reading order, counts embedded images, and flags scanned or image-only PDFs that ATS parsers typically drop.
+- **Multi-column detection:** identifies two-column layouts (sidebar designs) and reorders blocks column by column so sections don't get interleaved. The report exposes an `is_multi_column` flag.
+- **Resilient section segmentation:** normalizes unicode ligatures, spaced-out headings, and trailing dates/delimiters to detect `summary`, `education`, `experience`, `projects`, `skills`, `certifications`, and `activities`.
+- **Alias-aware skill matching (129 canonical skills):** recognizes equivalents such as `NLP` ↔ `Natural Language Processing`, `RAG` ↔ `Retrieval-Augmented Generation`, `k8s` ↔ `Kubernetes`. Short or ambiguous tokens (`C`, `R`, `Go`, `JS`, `TS`, `ML`, `DL`, `BI`) use strict case-sensitive patterns to avoid false positives.
+- **PDF font-glitch repair:** fixes common extraction errors like `Al` → `AI` and `GPT-40` → `GPT-4o` before matching.
+- **Context similarity engine:** sublinear TF cosine similarity over stemmed unigrams and bigrams, blended with JD term recall, to measure alignment beyond exact skill tags.
+- **Harvard and Google XYZ bullet auditor:** checks action verbs, measurable metrics (`%`, `$`, multipliers, counts, latency), bullet length, passive phrases, repeated words, and contact links.
+- **Prioritized action plan:** categorized edits with the weakest bullets flagged for rewriting.
+- **Two modes:** *JD-Match* (resume + job description) and *CV-Only Audit* (resume alone).
+- **Safe upload handling:** `%PDF-` magic-byte validation, empty/corrupted/password-protected PDF detection, 10 MB cap, and structured error logging.
 
 ---
 
-## Architecture
+## How it works
 
 ```text
   PDF Upload + Optional Job Description
                    │
                    ▼
         ┌─────────────────────┐
-        │   Flask (server.py) │   POST /analyze  (max 10 MB)
+        │   Flask (server.py) │   POST /analyze  (max 10 MB, %PDF- check)
         └──────────┬──────────┘
                    ▼
      ┌────────────────────────────┐
-     │ 1. app/parser.py           │   Text blocks, page count, images, scanned flag
+     │ 1. app/parser.py           │   Blocks, column ordering, images, scanned flag
      └─────────────┬──────────────┘
                    ▼
      ┌────────────────────────────┐
-     │ 2. app/sections.py         │   Normalize headings & report missing essentials
+     │ 2. app/sections.py         │   Normalize headings, report missing essentials
      └─────────────┬──────────────┘
                    ▼
      ┌────────────────────────────┐
-     │ 3. app/keywords.py         │   129-skill taxonomy + alias & section weighting
+     │ 3. app/keywords.py         │   129-skill taxonomy, aliases, section weighting
      ├────────────────────────────┤
-     │ 4. app/matcher.py          │   Sublinear TF cosine (1–2 grams) + term recall
+     │ 4. app/matcher.py          │   Stemmed sublinear TF cosine + term recall
      ├────────────────────────────┤
-     │ 5. app/rules.py            │   Action verbs, XYZ metrics, layout & proofreading
+     │ 5. app/rules.py            │   Action verbs, XYZ metrics, layout, proofreading
      └─────────────┬──────────────┘
                    ▼
      ┌────────────────────────────┐
-     │ 6. app/scorer.py           │   Weighted score, verdict & prioritized edits
+     │ 6. app/scorer.py           │   Weighted score, verdict, prioritized edits
      └─────────────┬──────────────┘
                    ▼
-       JSON Report → Minimal UI
+       JSON report → minimal web UI
        (templates/index.html)
 ```
 
@@ -92,28 +109,41 @@ Demo run using a synthetic sample resume (`Sample ATS Resume - Karim Hassan.pdf`
 
 ## Scoring Methodology
 
-### JD-Match Mode (PDF + Job Description)
+### JD-Match mode (PDF + job description)
 
-| Dimension | Weight | What It Evaluates |
+| Dimension | Weight | What it evaluates |
 | :--- | :---: | :--- |
-| **Keyword & Skill Match** | `35%` | Matched vs. missing JD skills from the 129-skill taxonomy (section-weighted: `1.0` in Experience/Projects/Summary or fallback, `0.85` elsewhere) |
-| **Context & JD Match** | `25%` | `0.60 × term_recall + 0.40 × min(1.0, raw_cosine / 0.38)` using sublinear TF (`1 + log(tf)`) over unigrams and bigrams *(no IDF corpus yet — UI label currently reads `TF-IDF`)* |
-| **Impact & XYZ Bullets** | `20%` | Strong action verbs (`35%`), measurable metrics (`45%`), concise length `≤ 38 words` (`20%`), minus passive-phrase penalties (falls back to `25%` if no bullets are detected) |
-| **Parsing & Section Structure** | `20%` | Starts at `100` with deductions for scanned PDFs (`-55`), missing essential sections, excess images (`2–4`: `-6`, `5+`: `-12`), density (`<200`: `-15`, `1051–1350`: `-5`, `>1350`: `-12`), and missing contact links |
+| **Keyword & Skill Match** | `35%` | Matched vs. missing JD skills from the taxonomy. Skills found in Experience / Projects / Summary count `1.0`; elsewhere `0.85`. |
+| **Context & JD Match** | `25%` | `0.60 × term_recall + 0.40 × min(1, raw_cosine / 0.38)`, using sublinear TF (`1 + log(tf)`) over stemmed unigrams and bigrams. |
+| **Impact & XYZ Bullets** | `20%` | Strong action verbs (`35%`), measurable metrics (`45%`), concise length ≤ 38 words (`20%`), minus passive-phrase penalties. Falls back to `25` if no bullets are detected. |
+| **Parsing & Section Structure** | `20%` | Starts at `100`, with deductions for scanned PDFs (`-55`), missing essential sections, many images, excessive length, and missing contact links. |
 
-### CV-Only Mode (PDF Only)
+### CV-Only mode (PDF only)
 
-When no job description is provided, SIGNALCV shifts weights to audit resume quality directly: **Impact & XYZ Bullets (`50%`)**, **Parsing & Section Structure (`35%`)**, and **Skill Coverage (`15%`)**.
+Without a job description, weights shift to resume quality directly: **Impact & XYZ Bullets** `50%`, **Parsing & Section Structure** `35%`, **Skill Coverage** `15%`.
 
-### Verdict Thresholds
+### Verdicts
 
-| Score Range | Verdict |
+| Score | Verdict |
 | :---: | :--- |
-| `80% – 100%` | `STRONG MATCH` |
-| `60% – 79%` | `GOOD MATCH` |
-| `40% – 59%` | `MODERATE MATCH` |
-| `0% – 39%` | `LOW MATCH` |
-| No JD | `CV AUDIT ONLY` |
+| `80–100` | `STRONG MATCH` |
+| `60–79` | `GOOD MATCH` |
+| `40–59` | `MODERATE MATCH` |
+| `0–39` | `LOW MATCH` |
+| no JD | `CV AUDIT ONLY` |
+
+### Worked example (from the demo above)
+
+```text
+Keyword & Skill Match   45 × 0.35 = 15.75
+Context & JD Match      38 × 0.25 =  9.50
+Impact & XYZ Bullets    25 × 0.20 =  5.00
+Parsing & Structure    100 × 0.20 = 20.00
+                                   ─────
+Overall                             50.25 → 50%  (MODERATE MATCH)
+```
+
+> The weights and thresholds are heuristic defaults and have **not** yet been calibrated against a labeled benchmark of resumes. They are defined as named constants in the code so they're easy to tune.
 
 ---
 
@@ -123,52 +153,51 @@ When no job description is provided, SIGNALCV shifts weights to audit resume qua
 ats-cv-reviewer/
 ├── app/
 │   ├── __init__.py
-│   ├── parser.py            # Block-level PDF extraction & scanned detection
-│   ├── sections.py          # Heading normalization & section splitting
-│   ├── keywords.py          # Font-quirk normalization & alias-aware skill matcher
-│   ├── rules.py             # Harvard verb, XYZ metric, layout & typo auditing
-│   ├── matcher.py           # Sublinear TF cosine similarity & term recall
-│   └── scorer.py            # Hybrid scoring engine & recommendation builder
+│   ├── parser.py            # PDF extraction, validation, column ordering, scanned detection
+│   ├── sections.py          # Heading normalization and section splitting
+│   ├── keywords.py          # Font-quirk repair and alias-aware skill matching
+│   ├── rules.py             # Action verbs, XYZ metrics, layout and typo auditing
+│   ├── matcher.py           # Stemming, sublinear TF cosine, term recall
+│   └── scorer.py            # Scoring engine and recommendation builder
 ├── data/
-│   ├── sample_jd.txt        # Optional sample job description placeholder
-│   └── skills_taxonomy.json # 129 canonical tech, data & AI skills with aliases
+│   ├── sample_jd.txt        # Sample job description
+│   └── skills_taxonomy.json # 129 canonical tech, data and AI skills with aliases
 ├── docs/
-│   ├── workspace.png        # Screenshot: upload & job description view
-│   ├── report-score.png     # Screenshot: score breakdown & skill matching
-│   └── report-audit.png     # Screenshot: prioritized edits & parsing audit
+│   ├── workspace.png
+│   ├── report-score.png
+│   └── report-audit.png
 ├── templates/
-│   └── index.html           # Minimal off-white UI (Inter & JetBrains Mono)
-├── main.py                  # CLI test runner for parser & sections
-├── server.py                # Flask app serving UI & POST /analyze
-├── requirements.txt         # pymupdf, flask
-└── .gitignore               # Excludes .venv, __pycache__, .env, and data/*.pdf|*.docx
+│   └── index.html           # Minimal off-white UI (Inter + JetBrains Mono)
+├── main.py                  # CLI check for parser and sections
+├── server.py                # Flask app: UI + POST /analyze
+├── requirements.txt         # pymupdf, flask (pinned)
+└── .gitignore               # .venv, __pycache__, .env, data/*.pdf, data/*.docx
 ```
 
 ---
 
 ## Quick Start
 
-### Prerequisites
+**Prerequisites:** Python 3.10+ and `pip`.
 
-- **Python 3.10+**
-- `pip`
-
-### 1. Clone the repository
+### 1. Clone
 
 ```bash
-git clone [https://github.com/I7xiiq/ats-cv-reviewer.git](https://github.com/I7xiiq/ats-cv-reviewer.git)
+git clone https://github.com/I7xiiq/ats-cv-reviewer.git
 cd ats-cv-reviewer
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Create a virtual environment
 
 **Windows (PowerShell):**
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
@@ -180,17 +209,27 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-### 4. Run the web app
+### 4. Run
 
 ```bash
 python server.py
 ```
 
-Open **[http://127.0.0.1:5000](http://127.0.0.1:5000)** in your browser, drag & drop a PDF resume, optionally paste a job description (or click one of the built-in presets), and click **Run ATS Analysis**.
+Open **http://127.0.0.1:5000**, drop in a PDF resume, optionally paste a job description, and click **Run ATS Analysis**.
 
-### Optional: CLI Parser Check
+To enable Flask's debug mode during development:
 
-Place a test PDF at `data/sample_cv.pdf` *(ignored by Git)* and run:
+```bash
+# Windows (PowerShell)
+$env:FLASK_DEBUG="1"; python server.py
+
+# macOS / Linux
+FLASK_DEBUG=1 python server.py
+```
+
+### Optional: CLI parser check
+
+Put a test PDF at `data/sample_cv.pdf` (ignored by Git) and run:
 
 ```bash
 python main.py
@@ -206,23 +245,26 @@ Accepts `multipart/form-data`:
 
 | Field | Type | Required | Notes |
 | :--- | :--- | :---: | :--- |
-| `cv` | File (`.pdf`) | Yes | Max upload size: `10 MB` |
+| `cv` | File (`.pdf`) | Yes | Max `10 MB`; content must start with `%PDF-` |
 | `jd` | String | No | Target job description text |
 
-**Example Request:**
+**Example request:**
+
 ```bash
-curl -X POST [http://127.0.0.1:5000/analyze](http://127.0.0.1:5000/analyze) \
+curl -X POST http://127.0.0.1:5000/analyze \
   -F "cv=@path/to/resume.pdf" \
   -F "jd=Data Platform & MLOps Engineer..."
 ```
 
-**Sample Response (from the demo run shown above, truncated):**
+**Example response (from the demo run, truncated):**
+
 ```json
 {
   "filename": "Sample ATS Resume - Karim Hassan.pdf",
   "page_count": 1,
   "image_count": 0,
   "is_scanned": false,
+  "is_multi_column": false,
   "cv_word_count": 364,
   "jd_word_count": 92,
   "found_sections": ["summary", "skills", "experience", "projects", "education"],
@@ -246,46 +288,53 @@ curl -X POST [http://127.0.0.1:5000/analyze](http://127.0.0.1:5000/analyze) \
 }
 ```
 
+**Errors:** `400` for missing/empty/invalid/corrupted/password-protected PDFs (with a specific message), `413` above 10 MB, `500` for unexpected server errors (logged server-side).
+
 ---
 
 ## Privacy & Security
 
-- Uploaded PDFs are **never stored** permanently — Flask writes uploads to a temporary file (`tempfile.NamedTemporaryFile`), parses it in-process, and removes it inside a `finally` block.
-- `.gitignore` excludes `data/*.pdf`, `data/*.docx`, `.env`, `.venv/`, and Python cache files to prevent accidental commits of personal resumes or secrets.
-- Upload size is capped at `10 MB` (`MAX_CONTENT_LENGTH`) and restricted to `.pdf` extensions.
+- Uploaded PDFs are written to a temporary file, parsed in-process, and deleted in a `finally` block. Nothing is stored permanently.
+- No resume text is sent to any external service. The only external requests the UI makes are Google Fonts for typography.
+- `.gitignore` excludes `data/*.pdf`, `data/*.docx`, `.env`, and `.venv/` to prevent accidentally committing personal resumes or secrets.
+- Uploads are capped at `10 MB` and validated by extension **and** `%PDF-` file signature.
+- Debug mode is off by default and only enabled with `FLASK_DEBUG=1`. The server binds to `127.0.0.1` only.
 
 ---
 
 ## Known Limitations
 
-- **Multi-column PDFs & custom icons:** Complex Canva or two-column designs with embedded vector icons can occasionally merge unrelated lines or obscure section headings during extraction.
-- **Bullet symbol extraction edge cases:** PDFs whose list bullets render through non-standard glyph/HTML styling can miss bullet regex detection in `app/rules.py`, falling back to the `25%` impact baseline (visible in the demo run above).
-- **Lexical similarity & label accuracy:** Context scoring currently computes **sublinear TF cosine similarity** blended with term recall (no IDF corpus or dense embeddings yet), although the UI breakdown label still displays `(TF-IDF)`.
-- **Heuristic scoring weights:** Scoring weights (`35 / 25 / 20 / 20`) and thresholds have not yet been calibrated against a labeled multi-resume benchmark.
-- **English PDFs only:** No `.docx` parsing, OCR for scanned PDFs, or Arabic resume support yet.
+- **Bullet detection on some exports:** PDFs whose list bullets use non-standard glyphs (HTML or LaTeX exports, some Canva designs) can miss bullet detection, which drops the Impact score to its `25` baseline. This is visible in the demo run above, where the Impact score is low and the report asks for "structured bullet points" even though the resume has them.
+- **Complex layouts:** the column detector targets common two-column resumes. Highly decorative layouts, text boxes, or many vector icons can still merge unrelated lines.
+- **Label accuracy:** the context score is sublinear TF cosine plus term recall, with no IDF corpus and no embeddings, yet the UI label still reads `TF-IDF`. A rename is on the roadmap.
+- **Uncalibrated weights:** the `35 / 25 / 20 / 20` split and the verdict thresholds haven't been validated against a labeled set of resumes.
+- **Coverage:** English PDFs only. No `.docx`, no OCR for scanned PDFs (they're flagged, not read), and no Arabic resume support yet.
+- **Not a real ATS:** see the note at the top. The score is a heuristic.
 
 ---
 
 ## Roadmap
 
-- [ ] **Fix UI Label & Bullet Detection:** Rename `(TF-IDF)` to `Sublinear TF Cosine` and widen bullet extraction patterns for HTML/LaTeX-exported PDFs.
-- [ ] **Tighten Matching & Upload Validation:** Add `%PDF-` magic-byte checks, exception logging, stemming, and stricter short-alias matching (`js`, `ts`, `dl`, `ml`, `py`).
-- [ ] **Split UI Headlines:** Display **JD Fit** and **CV Quality** side-by-side above the overall score for clearer diagnostics.
-- [ ] **Dense Semantic Matching:** Add optional `sentence-transformers` embeddings for deeper conceptual alignment between bullets and job descriptions.
-- [ ] **Automated Test Suite & Calibration:** Add `pytest` fixtures (single-column, multi-column, scanned, font-quirky PDFs) and calibrate weights across 20–30 sample resumes.
-- [ ] **DOCX & OCR Support:** Extend `app/parser.py` to parse `.docx` resumes and optionally OCR scanned PDFs.
-- [ ] **Production Deployment:** Pin dependency versions, add `gunicorn`, and ship a multi-stage `Dockerfile`.
+- [ ] Rename the `(TF-IDF)` label to `Sublinear TF Cosine` (or add a real IDF corpus).
+- [ ] Widen bullet detection for HTML/LaTeX-exported PDFs so the Impact score stops under-reporting.
+- [ ] Automated tests with `pytest` fixtures: single-column, multi-column, scanned, and font-quirky PDFs.
+- [ ] Calibrate weights and thresholds on 20-30 sample resumes.
+- [ ] Show **JD Fit** and **CV Quality** side by side above the overall score.
+- [ ] Optional semantic matching with `sentence-transformers` embeddings.
+- [ ] `.docx` parsing and optional OCR for scanned PDFs.
+- [ ] Arabic resume support.
+- [ ] Production deployment: `gunicorn` and a multi-stage `Dockerfile`.
 
 ---
 
 ## Author
 
-**Ahmed Magd** (`BY | AHMED MAGD`)  
-Artificial Intelligence Student, Faculty of Artificial Intelligence — Kafrelsheikh University  
+**Ahmed Magd**
+Artificial Intelligence student, Faculty of Artificial Intelligence, Kafrelsheikh University
 GitHub: [@I7xiiq](https://github.com/I7xiiq)
 
 ---
 
 ## License
 
-MIT License — feel free to fork, study, and build on this project. *(Add a `LICENSE` file if distributing publicly.)*
+MIT. Add a `LICENSE` file to the repository root so the license is enforceable.
