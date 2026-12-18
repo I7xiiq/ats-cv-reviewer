@@ -6,6 +6,7 @@ from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.parser import extract_text_from_pdf
+from app.scorer import run_ats_review
 from app.sections import get_section_status, split_into_sections
 
 app = Flask(__name__)
@@ -42,6 +43,7 @@ def analyze():
         parsed = extract_text_from_pdf(temp_path)
         sections = split_into_sections(parsed["text"])
         status = get_section_status(sections)
+        review = run_ats_review(parsed, sections, status, jd_text)
 
         section_previews = {
             name: {
@@ -61,6 +63,8 @@ def analyze():
             "found_sections": status["found"],
             "missing_sections": status["missing"],
             "sections": section_previews,
+            "raw_text_preview": parsed["text"][:600],
+            "review": review,
         })
     except Exception:
         return jsonify({"error": "Could not read this PDF. Check if it is corrupted or password-protected."}), 400

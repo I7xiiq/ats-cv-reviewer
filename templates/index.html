@@ -468,8 +468,8 @@
 
     .preview-panel {
       display: none;
-      margin-top: 24px;
-      padding: 20px;
+      margin-top: 28px;
+      padding: 24px;
       background-color: var(--bg);
       border: 1px solid var(--ink);
     }
@@ -483,7 +483,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
       font-family: var(--font-mono);
       font-size: 0.72rem;
       text-transform: uppercase;
@@ -491,10 +491,54 @@
     }
 
     .preview-badge {
-      padding: 3px 8px;
+      padding: 4px 10px;
       background-color: var(--ink);
       color: var(--bg);
-      font-size: 0.66rem;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .score-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0 22px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .score-number {
+      font-size: clamp(2.8rem, 6vw, 4.2rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .score-sub {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .report-block {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    .report-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin-bottom: 12px;
     }
 
     .preview-grid {
@@ -525,10 +569,102 @@
     }
 
     .preview-message {
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       color: var(--muted);
-      border-top: 1px solid var(--border);
-      padding-top: 12px;
+      margin-top: 10px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border: 1px solid var(--ink);
+      background-color: var(--surface);
+      color: var(--ink);
+    }
+
+    .tag-pill.solid {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rec-item {
+      padding: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rec-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .rec-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .rec-priority {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border: 1px solid var(--ink);
+    }
+
+    .rec-priority.high {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .rec-detail {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .bullet-item {
+      padding: 14px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bullet-text {
+      font-size: 0.85rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .bullet-meta {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--subtle);
     }
 
     .side-panel {
@@ -565,6 +701,7 @@
     .weight-row {
       display: flex;
       justify-content: space-between;
+      gap: 10px;
       font-size: 0.86rem;
       font-weight: 600;
     }
@@ -573,6 +710,7 @@
       font-family: var(--font-mono);
       font-size: 0.8rem;
       color: var(--muted);
+      white-space: nowrap;
     }
 
     .weight-track {
@@ -590,6 +728,27 @@
       font-size: 0.82rem;
       color: var(--subtle);
       line-height: 1.55;
+    }
+
+    details summary {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .raw-box {
+      margin-top: 10px;
+      padding: 12px;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: pre-wrap;
+      word-break: break-word;
     }
 
     .pipeline-grid {
@@ -849,8 +1008,8 @@
       <div class="hero-bottom">
         <p class="site-description">
           A modular ATS resume reviewer engineered for software, data, and AI candidates.
-          Parse PDF layout blocks cleanly, audit section completeness, match technical skills
-          against real job descriptions, and tighten impact bullets with Harvard and Google XYZ rules.
+          Parse PDF layout blocks cleanly, match technical skills against real job descriptions,
+          score overall fit, and pinpoint exact edits with Harvard and Google XYZ rules.
         </p>
         <div class="hero-actions">
           <a href="#analyzer" class="btn-primary">Analyze Resume</a>
@@ -885,8 +1044,8 @@
           <h2 class="section-title">Resume &amp; Job Match</h2>
         </div>
         <p class="section-note">
-          Drop your PDF resume and paste a target job description to run live PDF parsing and
-          section checks directly through Python.
+          Upload your PDF resume and paste a target job description to get your live match score,
+          missing keywords, and exact edit checklist.
         </p>
       </div>
 
@@ -930,39 +1089,21 @@
 
             <div class="submit-row">
               <button type="submit" class="btn-primary">Run ATS Analysis</button>
-              <span class="status-note" id="inlineStatus">Ready to parse your PDF resume.</span>
+              <span class="status-note" id="inlineStatus">Ready to score your PDF resume.</span>
             </div>
           </form>
 
           <div class="preview-panel" id="previewPanel">
             <div class="preview-head">
-              <span>Analysis Summary</span>
+              <span>ATS Review Report</span>
               <span class="preview-badge" id="previewBadge">READY</span>
             </div>
-            <div class="preview-grid">
-              <div class="preview-kv">
-                <div class="preview-k">Resume File</div>
-                <div class="preview-v" id="summaryFile">-</div>
-              </div>
-              <div class="preview-kv">
-                <div class="preview-k">File Size</div>
-                <div class="preview-v" id="summarySize">-</div>
-              </div>
-              <div class="preview-kv">
-                <div class="preview-k">JD Word Count</div>
-                <div class="preview-v" id="summaryWords">0 words</div>
-              </div>
-              <div class="preview-kv">
-                <div class="preview-k">Pipeline Stage</div>
-                <div class="preview-v">Live Python Parser</div>
-              </div>
-            </div>
-            <p class="preview-message" id="previewMessage"></p>
+            <div id="liveResults"></div>
           </div>
         </div>
 
         <aside class="side-panel">
-          <h3 class="side-heading">Planned Scoring Weights</h3>
+          <h3 class="side-heading">Scoring Weights</h3>
           <div class="weight-list">
             <div class="weight-item">
               <div class="weight-row">
@@ -975,7 +1116,7 @@
             </div>
             <div class="weight-item">
               <div class="weight-row">
-                <span>Semantic JD Similarity</span>
+                <span>Context &amp; JD Match</span>
                 <span class="weight-pct">25%</span>
               </div>
               <div class="weight-track">
@@ -1002,12 +1143,12 @@
             </div>
           </div>
           <p class="side-caption">
-            Scores combine deterministic skill matching with embedding-based similarity so strong
-            technical phrasing counts even when exact keywords vary across job postings.
+            Combines alias-aware skill matching, TF-IDF context overlap, Harvard/XYZ bullet checks,
+            and layout parseability into one actionable score.
           </p>
           <p class="side-caption">
-            <strong>Status:</strong> PDF parsing and section segmentation modules are active via Flask.
-            Keyword matching, XYZ checks, and semantic scoring plug into this report next.
+            <strong>Status:</strong> Full local scoring engine active across parser, sections,
+            keywords, rules, matcher, and scorer modules.
           </p>
         </aside>
       </div>
@@ -1057,8 +1198,8 @@
           <span class="step-num">STAGE 04</span>
           <h3 class="step-title">Rules &amp; Scoring</h3>
           <p class="step-desc">
-            Audits action verbs, quantified metrics, and semantic similarity using sentence
-            embeddings to compute the final report.
+            Audits action verbs, quantified metrics, and TF-IDF similarity to compute the final
+            score and prioritized edit list.
           </p>
           <span class="step-module">rules.py / matcher.py / scorer.py</span>
         </article>
@@ -1081,8 +1222,8 @@
           <span class="check-tag">Check 01</span>
           <h3 class="check-title">Parseability &amp; Layout</h3>
           <p class="check-desc">
-            Flags scanned PDFs, excessive embedded images, and reading-order issues that break
-            automated parsers on multi-column templates.
+            Flags scanned PDFs, excessive embedded images, and font-encoding quirks that break
+            automated parsers.
           </p>
         </article>
         <article class="check-card">
@@ -1111,10 +1252,10 @@
         </article>
         <article class="check-card">
           <span class="check-tag">Check 05</span>
-          <h3 class="check-title">Semantic Fit</h3>
+          <h3 class="check-title">Context Alignment</h3>
           <p class="check-desc">
-            Uses transformer embeddings to measure conceptual overlap between your project bullets
-            and target role requirements.
+            Scores unigram and bigram overlap between your resume and target job description using
+            sublinear TF cosine similarity and term recall.
           </p>
         </article>
         <article class="check-card">
@@ -1167,11 +1308,7 @@
     const inlineStatus = document.getElementById("inlineStatus");
     const previewPanel = document.getElementById("previewPanel");
     const previewBadge = document.getElementById("previewBadge");
-    const summaryFile = document.getElementById("summaryFile");
-    const summarySize = document.getElementById("summarySize");
-    const summaryWords = document.getElementById("summaryWords");
-    const summaryStage = previewPanel.querySelectorAll(".preview-v")[3];
-    const previewMessage = document.getElementById("previewMessage");
+    const liveResults = document.getElementById("liveResults");
 
     let selectedFile = null;
 
@@ -1191,150 +1328,166 @@
       wordCount.textContent = count + (count === 1 ? " word" : " words");
     }
 
-    function clearLiveResults() {
-      const old = document.getElementById("liveResults");
-      if (old) old.remove();
-    }
-
-    function makeTag(text, solid) {
-      const tag = document.createElement("span");
-      tag.textContent = text;
-      tag.style.fontFamily = "var(--font-mono)";
-      tag.style.fontSize = "0.7rem";
-      tag.style.textTransform = "uppercase";
-      tag.style.letterSpacing = "0.05em";
-      tag.style.padding = "4px 8px";
-      tag.style.border = "1px solid var(--ink)";
-      tag.style.backgroundColor = solid ? "var(--ink)" : "var(--surface)";
-      tag.style.color = solid ? "var(--bg)" : "var(--ink)";
-      return tag;
-    }
-
-    function makeRowLabel(text) {
-      const el = document.createElement("div");
-      el.textContent = text;
-      el.style.fontFamily = "var(--font-mono)";
-      el.style.fontSize = "0.68rem";
-      el.style.textTransform = "uppercase";
-      el.style.letterSpacing = "0.06em";
-      el.style.color = "var(--subtle)";
-      el.style.marginBottom = "8px";
+    function makeEl(tag, className, text) {
+      const el = document.createElement(tag);
+      if (className) el.className = className;
+      if (text !== undefined && text !== null) el.textContent = text;
       return el;
     }
 
-    function renderLiveResults(data) {
-      clearLiveResults();
-
-      const wrapper = document.createElement("div");
-      wrapper.id = "liveResults";
-      wrapper.style.marginTop = "16px";
-      wrapper.style.paddingTop = "16px";
-      wrapper.style.borderTop = "1px solid var(--border)";
-      wrapper.style.display = "flex";
-      wrapper.style.flexDirection = "column";
-      wrapper.style.gap = "16px";
-
-      const stats = document.createElement("div");
-      stats.className = "preview-grid";
-      const metrics = [
-        ["Pages", String(data.page_count)],
-        ["Images", String(data.image_count)],
-        ["CV Words", String(data.cv_word_count)],
-        ["Scanned PDF", data.is_scanned ? "Yes (Warning)" : "No (Text OK)"]
-      ];
-      metrics.forEach(([k, v]) => {
-        const box = document.createElement("div");
-        box.className = "preview-kv";
-        const kEl = document.createElement("div");
-        kEl.className = "preview-k";
-        kEl.textContent = k;
-        const vEl = document.createElement("div");
-        vEl.className = "preview-v";
-        vEl.textContent = v;
-        box.appendChild(kEl);
-        box.appendChild(vEl);
-        stats.appendChild(box);
+    function makeTagRow(items, solid, emptyLabel) {
+      const row = makeEl("div", "tag-row");
+      if (!items || !items.length) {
+        row.appendChild(makeEl("span", "tag-pill", emptyLabel));
+        return row;
+      }
+      items.forEach((item) => {
+        row.appendChild(makeEl("span", solid ? "tag-pill solid" : "tag-pill", item));
       });
-      wrapper.appendChild(stats);
+      return row;
+    }
 
-      const foundWrap = document.createElement("div");
-      foundWrap.appendChild(makeRowLabel("Found Sections"));
-      const foundList = document.createElement("div");
-      foundList.style.display = "flex";
-      foundList.style.flexWrap = "wrap";
-      foundList.style.gap = "6px";
-      if (data.found_sections.length) {
-        data.found_sections.forEach((s) => foundList.appendChild(makeTag(s, false)));
+    function renderReport(data) {
+      liveResults.textContent = "";
+      const review = data.review;
+
+      const hero = makeEl("div", "score-hero");
+      const left = makeEl("div");
+      left.appendChild(makeEl("div", "score-number", review.overall_score + "%"));
+      left.appendChild(
+        makeEl(
+          "div",
+          "score-sub",
+          review.mode === "jd_match" ? "Overall ATS Match Score" : "Resume Quality Score (No JD)"
+        )
+      );
+      const right = makeEl("div");
+      right.appendChild(makeEl("div", "preview-v", data.filename));
+      right.appendChild(
+        makeEl(
+          "div",
+          "score-sub",
+          data.page_count + " page(s) · " + data.cv_word_count + " words · " + data.image_count + " image(s)"
+        )
+      );
+      hero.appendChild(left);
+      hero.appendChild(right);
+      liveResults.appendChild(hero);
+
+      const barList = makeEl("div", "weight-list");
+      review.breakdown.forEach((item) => {
+        const wrap = makeEl("div", "weight-item");
+        const row = makeEl("div", "weight-row");
+        row.appendChild(makeEl("span", "", item.label + " (" + item.weight + ")"));
+        row.appendChild(makeEl("span", "weight-pct", item.score + "%"));
+        const track = makeEl("div", "weight-track");
+        const fill = makeEl("div", "weight-fill");
+        fill.style.width = item.score + "%";
+        track.appendChild(fill);
+        wrap.appendChild(row);
+        wrap.appendChild(track);
+        barList.appendChild(wrap);
+      });
+      liveResults.appendChild(barList);
+
+      const skillsBlock = makeEl("div", "report-block");
+      if (review.mode === "jd_match") {
+        skillsBlock.appendChild(
+          makeEl(
+            "div",
+            "report-label",
+            "Missing Skills from JD (" + review.keywords.missing.length + " of " + review.keywords.jd_skill_count + ")"
+          )
+        );
+        skillsBlock.appendChild(makeTagRow(review.keywords.missing, true, "No missing skills detected"));
+
+        const matchedLabel = makeEl(
+          "div",
+          "report-label",
+          "Matched Skills (" + review.keywords.matched.length + " of " + review.keywords.jd_skill_count + ")"
+        );
+        matchedLabel.style.marginTop = "16px";
+        skillsBlock.appendChild(matchedLabel);
+        skillsBlock.appendChild(makeTagRow(review.keywords.matched, false, "No exact JD skill matches"));
       } else {
-        foundList.appendChild(makeTag("None detected", false));
+        skillsBlock.appendChild(
+          makeEl("div", "report-label", "Detected Skills (" + review.keywords.cv_skill_count + ")")
+        );
+        skillsBlock.appendChild(makeTagRow(review.keywords.matched, false, "None detected"));
       }
-      foundWrap.appendChild(foundList);
-      wrapper.appendChild(foundWrap);
+      liveResults.appendChild(skillsBlock);
 
-      const missingWrap = document.createElement("div");
-      missingWrap.appendChild(makeRowLabel("Missing Essential"));
-      const missingList = document.createElement("div");
-      missingList.style.display = "flex";
-      missingList.style.flexWrap = "wrap";
-      missingList.style.gap = "6px";
-      if (data.missing_sections.length) {
-        data.missing_sections.forEach((s) => missingList.appendChild(makeTag(s, true)));
+      const recBlock = makeEl("div", "report-block");
+      recBlock.appendChild(
+        makeEl("div", "report-label", "What to Edit (" + review.recommendations.length + " Action Item(s))")
+      );
+      if (review.recommendations.length) {
+        const recList = makeEl("div", "rec-list");
+        review.recommendations.forEach((rec) => {
+          const card = makeEl("div", "rec-item");
+          const top = makeEl("div", "rec-top");
+          top.appendChild(makeEl("span", "rec-title", rec.title));
+          const pri = makeEl(
+            "span",
+            rec.priority === "HIGH" ? "rec-priority high" : "rec-priority",
+            rec.priority + " · " + rec.category
+          );
+          top.appendChild(pri);
+          card.appendChild(top);
+          card.appendChild(makeEl("p", "rec-detail", rec.detail));
+          recList.appendChild(card);
+        });
+        recBlock.appendChild(recList);
       } else {
-        missingList.appendChild(makeTag("All essential sections found", false));
+        recBlock.appendChild(makeEl("p", "preview-message", "No major issues found — strong ATS baseline."));
       }
-      missingWrap.appendChild(missingList);
-      wrapper.appendChild(missingWrap);
+      liveResults.appendChild(recBlock);
 
-      const entries = Object.entries(data.sections || {});
-      if (entries.length) {
-        const details = document.createElement("details");
-        const summary = document.createElement("summary");
-        summary.textContent = "Inspect Extracted Sections (" + entries.length + ")";
-        summary.style.fontFamily = "var(--font-mono)";
-        summary.style.fontSize = "0.72rem";
-        summary.style.textTransform = "uppercase";
-        summary.style.letterSpacing = "0.06em";
-        summary.style.cursor = "pointer";
-        summary.style.fontWeight = "600";
-        details.appendChild(summary);
-
-        const list = document.createElement("div");
-        list.style.marginTop = "12px";
-        list.style.display = "flex";
-        list.style.flexDirection = "column";
-        list.style.gap = "10px";
-
-        entries.forEach(([name, info]) => {
-          const item = document.createElement("div");
-          item.style.padding = "12px";
-          item.style.backgroundColor = "var(--surface)";
-          item.style.border = "1px solid var(--border)";
-
-          const title = document.createElement("div");
-          title.textContent = name.toUpperCase() + " (" + info.chars + " chars)";
-          title.style.fontFamily = "var(--font-mono)";
-          title.style.fontSize = "0.7rem";
-          title.style.fontWeight = "600";
-          title.style.marginBottom = "6px";
-
-          const text = document.createElement("pre");
-          text.textContent = info.preview;
-          text.style.fontFamily = "var(--font-sans)";
-          text.style.fontSize = "0.82rem";
-          text.style.color = "var(--muted)";
-          text.style.whiteSpace = "pre-wrap";
-          text.style.wordBreak = "break-word";
-
-          item.appendChild(title);
-          item.appendChild(text);
+      const weakBullets = review.rules.weak_bullets || [];
+      if (weakBullets.length) {
+        const bulletBlock = makeEl("div", "report-block");
+        const bstats = review.rules.bullet_stats;
+        bulletBlock.appendChild(
+          makeEl(
+            "div",
+            "report-label",
+            "Bullets to Improve (" + bstats.quantified + "/" + bstats.total + " quantified · " + bstats.strong_verbs + "/" + bstats.total + " strong verbs)"
+          )
+        );
+        const list = makeEl("div", "rec-list");
+        weakBullets.forEach((b) => {
+          const item = makeEl("div", "bullet-item");
+          item.appendChild(makeEl("div", "bullet-text", "\"" + b.text + "\""));
+          item.appendChild(makeEl("div", "bullet-meta", "Issues: " + b.issues.join(" · ")));
+          item.appendChild(makeEl("div", "rec-detail", b.tip));
           list.appendChild(item);
         });
-
-        details.appendChild(list);
-        wrapper.appendChild(details);
+        bulletBlock.appendChild(list);
+        liveResults.appendChild(bulletBlock);
       }
 
-      previewPanel.appendChild(wrapper);
+      const sectionBlock = makeEl("div", "report-block");
+      sectionBlock.appendChild(makeEl("div", "report-label", "Parsing & Section Audit"));
+      const grid = makeEl("div", "preview-grid");
+      [
+        ["Scanned PDF", data.is_scanned ? "Yes (Warning)" : "No (Text OK)"],
+        ["Found Sections", data.found_sections.length ? data.found_sections.join(", ") : "None detected"],
+        ["Missing Essential", data.missing_sections.length ? data.missing_sections.join(", ") : "None"],
+        ["JD Word Count", data.jd_word_count + " words"]
+      ].forEach(([k, v]) => {
+        const kv = makeEl("div", "preview-kv");
+        kv.appendChild(makeEl("div", "preview-k", k));
+        kv.appendChild(makeEl("div", "preview-v", v));
+        grid.appendChild(kv);
+      });
+      sectionBlock.appendChild(grid);
+
+      const details = document.createElement("details");
+      details.appendChild(makeEl("summary", "", "Inspect Raw Extracted Text (First 600 chars)"));
+      details.appendChild(makeEl("pre", "raw-box", data.raw_text_preview || "Empty text."));
+      sectionBlock.appendChild(details);
+
+      liveResults.appendChild(sectionBlock);
     }
 
     function applyFile(file) {
@@ -1349,7 +1502,7 @@
       }
       selectedFile = file;
       fileLabel.textContent = file.name;
-      fileHint.textContent = "PDF attached and ready for parsing (" + formatBytes(file.size) + ").";
+      fileHint.textContent = "PDF attached and ready (" + formatBytes(file.size) + ").";
       fileMeta.textContent = "Valid PDF selected";
       clearFileBtn.style.display = "inline-block";
       inlineStatus.textContent = "Resume loaded. Click Run ATS Analysis.";
@@ -1365,14 +1518,11 @@
       fileMeta.textContent = "Single-column PDF recommended";
       clearFileBtn.style.display = "none";
       previewPanel.classList.remove("visible");
-      clearLiveResults();
+      liveResults.textContent = "";
       inlineStatus.textContent = "Resume removed.";
     }
 
-    cvInput.addEventListener("change", () => {
-      applyFile(cvInput.files[0]);
-    });
-
+    cvInput.addEventListener("change", () => applyFile(cvInput.files[0]));
     clearFileBtn.addEventListener("click", clearFile);
 
     dropZone.addEventListener("dragover", (e) => {
@@ -1380,9 +1530,7 @@
       dropZone.classList.add("drag-active");
     });
 
-    dropZone.addEventListener("dragleave", () => {
-      dropZone.classList.remove("drag-active");
-    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-active"));
 
     dropZone.addEventListener("drop", (e) => {
       e.preventDefault();
@@ -1410,17 +1558,11 @@
 
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
-      const words = countWords(jdText.value);
-
       if (!selectedFile) {
-        clearLiveResults();
         previewPanel.classList.add("visible");
         previewBadge.textContent = "MISSING PDF";
-        summaryFile.textContent = "None selected";
-        summarySize.textContent = "-";
-        summaryWords.textContent = words + (words === 1 ? " word" : " words");
-        summaryStage.textContent = "Waiting for PDF";
-        previewMessage.textContent = "Upload a PDF resume first so the parser module can inspect its text blocks and section headers.";
+        liveResults.textContent = "";
+        liveResults.appendChild(makeEl("p", "preview-message", "Attach a PDF resume first so SIGNALCV can score it."));
         inlineStatus.textContent = "Please attach a PDF resume first.";
         return;
       }
@@ -1430,8 +1572,8 @@
       formData.append("jd", jdText.value);
 
       submitBtn.disabled = true;
-      submitBtn.textContent = "Analyzing...";
-      inlineStatus.textContent = "Parsing PDF with PyMuPDF...";
+      submitBtn.textContent = "Scoring...";
+      inlineStatus.textContent = "Running full ATS analysis...";
 
       try {
         const response = await fetch("/analyze", {
@@ -1445,28 +1587,22 @@
         }
 
         previewPanel.classList.add("visible");
-        previewBadge.textContent = data.is_scanned ? "SCANNED PDF" : "PARSED";
-        summaryFile.textContent = data.filename;
-        summarySize.textContent = formatBytes(selectedFile.size);
-        summaryWords.textContent = data.jd_word_count + (data.jd_word_count === 1 ? " word" : " words");
-        summaryStage.textContent = data.is_scanned ? "Low text detected" : "Live Python Parser";
-        previewMessage.textContent = data.is_scanned
-          ? "Very little text was extracted. This PDF looks scanned or image-based, which many ATS parsers cannot read."
-          : "Extraction and section segmentation completed. Keyword matching and XYZ scoring will plug into this same report next.";
-
-        renderLiveResults(data);
-        inlineStatus.textContent = "Analysis complete.";
+        previewBadge.textContent = data.review.verdict;
+        renderReport(data);
+        inlineStatus.textContent = "Score ready: " + data.review.overall_score + "%.";
       } catch (err) {
-        clearLiveResults();
         previewPanel.classList.add("visible");
         previewBadge.textContent = "ERROR";
-        summaryFile.textContent = selectedFile.name;
-        summarySize.textContent = formatBytes(selectedFile.size);
-        summaryWords.textContent = words + (words === 1 ? " word" : " words");
-        summaryStage.textContent = "Connection Issue";
-        previewMessage.textContent = err.message === "Failed to fetch"
-          ? "Server is not reachable. Run 'python server.py' in your terminal and open http://127.0.0.1:5000."
-          : err.message;
+        liveResults.textContent = "";
+        liveResults.appendChild(
+          makeEl(
+            "p",
+            "preview-message",
+            err.message === "Failed to fetch"
+              ? "Server is not reachable. Run 'python server.py' and open http://127.0.0.1:5000."
+              : err.message
+          )
+        );
         inlineStatus.textContent = "Could not analyze PDF.";
       } finally {
         submitBtn.disabled = false;
