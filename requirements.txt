@@ -1,2 +1,2 @@
-pymupdf
-flask
+pymupdf==2.3
+flask==3.1.3

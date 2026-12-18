@@ -2,6 +2,36 @@ import re
 
 from app.keywords import normalize_pdf_quirks
 
+# Heuristic scoring constants — not yet calibrated on a labeled CV benchmark
+MAX_BULLET_WORDS = 38
+MIN_BULLET_CHARS = 35
+MIN_BULLET_WORDS = 6
+MAX_WEAK_BULLETS_RETURNED = 6
+
+VERB_SCORE_WEIGHT = 35
+METRIC_SCORE_WEIGHT = 45
+LENGTH_SCORE_WEIGHT = 20
+WEAK_PHRASE_PENALTY = 5
+MAX_WEAK_PHRASE_PENALTY = 15
+NO_BULLETS_FALLBACK_SCORE = 25
+
+SCANNED_PDF_PENALTY = 55
+MISSING_EDUCATION_PENALTY = 12
+MISSING_SKILLS_PENALTY = 15
+MISSING_EXP_PROJECTS_PENALTY = 20
+HIGH_IMAGE_COUNT_THRESHOLD = 5
+HIGH_IMAGE_PENALTY = 12
+LOW_IMAGE_COUNT_THRESHOLD = 2
+LOW_IMAGE_PENALTY = 6
+HIGH_WORD_COUNT_THRESHOLD = 1350
+HIGH_WORD_PENALTY = 12
+MID_WORD_COUNT_THRESHOLD = 1050
+MID_WORD_PENALTY = 5
+LOW_WORD_COUNT_THRESHOLD = 200
+LOW_WORD_PENALTY = 15
+MISSING_EMAIL_PENALTY = 8
+MISSING_LINKS_PENALTY = 5
+
 STRONG_VERBS = {
     "achieved", "architected", "automated", "boosted", "built", "centralized",
     "collaborated", "constructed", "converted", "created", "cut", "decreased",
@@ -30,6 +60,12 @@ WEAK_PHRASES = (
     "go-getter",
 )
 
+IGNORED_TOPIC_LEADS = {
+    "languages", "platforms", "frameworks & tools", "database systems",
+    "core skills", "applications", "practices", "tools & libraries",
+    "tech stack", "technologies", "tools",
+}
+
 METRIC_PATTERN = re.compile(
     r"(\d+(?:\.\d+)?\s*%)"
     r"|(\$\s*\d+(?:\.\d+)?\s*[kmbKMB]?)"
@@ -41,8 +77,22 @@ METRIC_PATTERN = re.compile(
 
 EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}")
 PHONE_PATTERN = re.compile(r"(?:\+\d{1,3}[\s\-]?)?\(?\d{2,4}\)?[\s\-]?\d{3,4}[\s\-]?\d{3,4}")
-BULLET_PREFIX = re.compile(r"^[\-\*\u2022\u25aa\u25cf\u25e6]+\s*")
+BULLET_CHARS = r"\-\*\u00b7\u2013\u2014\u2022\u2023\u2043\u2219\u25aa\u25ab\u25a0\u25b8\u25ba\u25cb\u25cf\u25e6\u00bb\u203a\uf0b7\uf0a7"
+BULLET_PREFIX = re.compile(rf"^[{BULLET_CHARS}]+\s*")
+STANDALONE_BULLET = re.compile(rf"^[{BULLET_CHARS}]+$")
+DATE_RANGE_LINE = re.compile(
+    r"^\d{1,2}/\d{4}\s*[-–]\s*(\d{1,2}/\d{4}|current|present|currently)$",
+    flags=re.IGNORECASE,
+)
 TOPIC_LEAD = re.compile(r"^([A-Za-z0-9 &/\-\+\(\)]{3,65}):\s+(.+)$")
+
+
+def _is_metadata_line(line: str) -> bool:
+    if EMAIL_PATTERN.search(line) or DATE_RANGE_LINE.match(line):
+        return True
+    if re.search(r"(https?://|github\.com|linkedin\.com)", line, flags=re.IGNORECASE) and len(line.split()) <= 5:
+        return True
+    return False
 
 
 def _extract_bullets(text: str, sections: dict[str, str]) -> list[str]:
@@ -55,41 +105,62 @@ def _extract_bullets(text: str, sections: dict[str, str]) -> list[str]:
 
     bullets: list[str] = []
     current = ""
+    pending_bullet = False
 
     for raw_line in source_text.splitlines():
         line = raw_line.strip()
         if not line:
             continue
-        if EMAIL_PATTERN.search(line) or re.match(r"^\d{1,2}/\d{4}\s*[-–]\s*(\d{1,2}/\d{4}|current|present|currently)$", line, flags=re.I):
+        if STANDALONE_BULLET.match(line):
+            pending_bullet = True
+            continue
+        if _is_metadata_line(line):
+            pending_bullet = False
             continue
 
-        is_bullet = bool(BULLET_PREFIX.match(line))
+        is_bullet = pending_bullet or bool(BULLET_PREFIX.match(line))
+        pending_bullet = False
         clean = BULLET_PREFIX.sub("", line).strip()
         lead_match = TOPIC_LEAD.match(clean)
-        looks_like_entry = bool(lead_match and len(clean.split()) >= 8 and lead_match.group(1).lower() not in {"languages", "platforms", "frameworks & tools", "database systems", "core skills", "applications", "practices", "tools & libraries"})
+        looks_like_entry = bool(
+            lead_match
+            and len(clean.split()) >= 8
+            and lead_match.group(1).strip().lower() not in IGNORED_TOPIC_LEADS
+        )
 
         if is_bullet or looks_like_entry:
-            if current and len(current) >= 35:
+            if current and len(current) >= MIN_BULLET_CHARS:
                 bullets.append(current)
             current = clean
         elif current and len(current) < 420 and (line[0].islower() or not line.isupper()):
             if len(line.split(",")) < 6:
                 current = f"{current} {clean}"
         else:
-            if current and len(current) >= 35:
+            if current and len(current) >= MIN_BULLET_CHARS:
                 bullets.append(current)
             current = ""
 
-    if current and len(current) >= 35:
+    if current and len(current) >= MIN_BULLET_CHARS:
         bullets.append(current)
+
+    if not bullets and source_parts:
+        for raw_line in source_text.splitlines():
+            line = raw_line.strip()
+            if not line or _is_metadata_line(line) or line.isupper():
+                continue
+            if line.count(",") >= 4 or len(line.split()) < 7:
+                continue
+            if re.match(r"^(tech stack|technologies|skills|tools)\s*:", line, flags=re.IGNORECASE):
+                continue
+            bullets.append(line)
 
     deduped = []
     seen = set()
-    for b in bullets:
-        key = b[:80].lower()
-        if key not in seen and len(b.split()) >= 6:
+    for bullet in bullets:
+        key = bullet[:80].lower()
+        if key not in seen and len(bullet.split()) >= MIN_BULLET_WORDS:
             seen.add(key)
-            deduped.append(b)
+            deduped.append(bullet)
     return deduped
 
 
@@ -147,7 +218,7 @@ def audit_resume_rules(raw_text: str, parsed: dict, sections: dict[str, str], se
         has_verb, first_word = _check_first_verb(bullet)
         lower_b = bullet.lower()
         found_weak_phrase = next((p for p in WEAK_PHRASES if p in lower_b), None)
-        too_long = len(bullet.split()) > 38
+        too_long = len(bullet.split()) > MAX_BULLET_WORDS
 
         if has_metric:
             quantified_count += 1
@@ -166,9 +237,9 @@ def audit_resume_rules(raw_text: str, parsed: dict, sections: dict[str, str], se
         if not has_metric:
             issues.append("No measurable metric (%, $, count, time)")
         if too_long:
-            issues.append("Bullet is long (> 38 words)")
+            issues.append(f"Bullet is long (> {MAX_BULLET_WORDS} words)")
 
-        if issues and len(weak_bullets) < 6:
+        if issues and len(weak_bullets) < MAX_WEAK_BULLETS_RETURNED:
             weak_bullets.append({
                 "text": bullet[:220] + ("..." if len(bullet) > 220 else ""),
                 "issues": issues,
@@ -180,41 +251,50 @@ def audit_resume_rules(raw_text: str, parsed: dict, sections: dict[str, str], se
         verb_ratio = strong_verb_count / total_bullets
         metric_ratio = quantified_count / total_bullets
         length_ratio = good_length_count / total_bullets
-        penalty = min(15, weak_phrase_count * 5)
-        impact_score = max(0, min(100, round(verb_ratio * 35 + metric_ratio * 45 + length_ratio * 20 - penalty)))
+        penalty = min(MAX_WEAK_PHRASE_PENALTY, weak_phrase_count * WEAK_PHRASE_PENALTY)
+        impact_score = max(
+            0,
+            min(
+                100,
+                round(
+                    verb_ratio * VERB_SCORE_WEIGHT
+                    + metric_ratio * METRIC_SCORE_WEIGHT
+                    + length_ratio * LENGTH_SCORE_WEIGHT
+                    - penalty
+                ),
+            ),
+        )
     else:
-        impact_score = 25
+        impact_score = NO_BULLETS_FALLBACK_SCORE
 
     structure_score = 100
     missing_sections = section_status.get("missing", [])
     if is_scanned:
-        structure_score -= 55
+        structure_score -= SCANNED_PDF_PENALTY
     if "education" in missing_sections:
-        structure_score -= 12
+        structure_score -= MISSING_EDUCATION_PENALTY
     if "skills" in missing_sections:
-        structure_score -= 15
+        structure_score -= MISSING_SKILLS_PENALTY
     if "experience or projects" in missing_sections:
-        structure_score -= 20
-    if image_count >= 5:
-        structure_score -= 12
-    elif image_count >= 2:
-        structure_score -= 6
-    if word_count > 1350:
-        structure_score -= 12
-    elif word_count > 1050:
-        structure_score -= 5
-    elif word_count < 200:
-        structure_score -= 15
+        structure_score -= MISSING_EXP_PROJECTS_PENALTY
+    if image_count >= HIGH_IMAGE_COUNT_THRESHOLD:
+        structure_score -= HIGH_IMAGE_PENALTY
+    elif image_count >= LOW_IMAGE_COUNT_THRESHOLD:
+        structure_score -= LOW_IMAGE_PENALTY
+    if word_count > HIGH_WORD_COUNT_THRESHOLD:
+        structure_score -= HIGH_WORD_PENALTY
+    elif word_count > MID_WORD_COUNT_THRESHOLD:
+        structure_score -= MID_WORD_PENALTY
+    elif word_count < LOW_WORD_COUNT_THRESHOLD:
+        structure_score -= LOW_WORD_PENALTY
     if not has_email:
-        structure_score -= 8
+        structure_score -= MISSING_EMAIL_PENALTY
     if not has_linkedin and not has_github:
-        structure_score -= 5
-
-    structure_score = max(0, min(100, structure_score))
+        structure_score -= MISSING_LINKS_PENALTY
 
     return {
         "impact_score": impact_score,
-        "structure_score": structure_score,
+        "structure_score": max(0, min(100, structure_score)),
         "bullet_stats": {
             "total": total_bullets,
             "strong_verbs": strong_verb_count,

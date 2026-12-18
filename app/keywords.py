@@ -4,7 +4,27 @@ import unicodedata
 from pathlib import Path
 
 TAXONOMY_PATH = Path(__file__).resolve().parent.parent / "data" / "skills_taxonomy.json"
-CASE_SENSITIVE_ALIASES = {"c", "r", "go"}
+
+# Heuristic defaults — not yet calibrated on a labeled CV benchmark
+CORE_SECTION_WEIGHT = 1.0
+NON_CORE_SECTION_WEIGHT = 0.85
+CV_ONLY_SKILL_STEP = 6.0
+
+IGNORED_SHORT_ALIASES = {"py"}
+
+CASE_SENSITIVE_SHORT_PATTERNS = {
+    "c": r"(?<![a-zA-Z0-9\.])C(?![a-zA-Z0-9+#])",
+    "r": r"(?<![a-zA-Z0-9\.])R(?![a-zA-Z0-9])",
+    "go": (
+        r"(?<![a-zA-Z0-9\.])Go(?![a-zA-Z0-9])"
+        r"(?!\s+(?:to|beyond|through|into|with|live|from|for|further|back|ahead|on|up|down)\b)"
+    ),
+    "js": r"(?<![a-zA-Z0-9\.])JS(?![a-zA-Z0-9])",
+    "ts": r"(?<![a-zA-Z0-9\.])TS(?![a-zA-Z0-9])",
+    "ml": r"(?<![a-zA-Z0-9\.])ML(?![a-zA-Z0-9])",
+    "dl": r"(?<![a-zA-Z0-9\.])DL(?![a-zA-Z0-9])",
+    "bi": r"(?<![a-zA-Z0-9\.])BI(?![a-zA-Z0-9\-])",
+}
 
 
 def load_taxonomy(path: Path = TAXONOMY_PATH) -> dict[str, list[str]]:
@@ -17,22 +37,29 @@ def normalize_pdf_quirks(text: str) -> str:
     cleaned = re.sub(r"[\u200b-\u200f\ufeff\xad]", "", cleaned)
     cleaned = re.sub(r"[\ue000-\uf8ff]", " ", cleaned)
     cleaned = re.sub(r"\bAl/M[lL]\b", "AI/ML", cleaned)
-    cleaned = re.sub(r"\b(Generative|Agentic|Autonomous|Azure|Vertex|Explainable)\s+Al\b", r"\1 AI", cleaned)
+    cleaned = re.sub(
+        r"\b(Generative|Agentic|Autonomous|Azure|Vertex|Explainable)\s+Al\b",
+        r"\1 AI",
+        cleaned,
+    )
     cleaned = re.sub(r"\bAl\-(Driven|Powered|Based|First|Studio)\b", r"AI-\1", cleaned)
-    cleaned = re.sub(r"\bAl\s+(Engineer|Engineering|Systems?|Models?|Solutions?|Agents?|Pipelines?|Tools?|Applications?|Studio|Community|Products?|Strategies|Security|Chatbot|Chatbots|Techniques|Workflows?)\b", r"AI \1", cleaned)
+    cleaned = re.sub(
+        r"\bAl\s+(Engineer|Engineering|Systems?|Models?|Solutions?|Agents?|Pipelines?|Tools?|Applications?|Studio|Community|Products?|Strategies|Security|Chatbot|Chatbots|Techniques|Workflows?)\b",
+        r"AI \1",
+        cleaned,
+    )
     cleaned = re.sub(r"\bAlOps\b", "AIOps", cleaned)
     cleaned = re.sub(r"\bGPT\-40\b", "GPT-4o", cleaned)
     return cleaned
 
 
 def _alias_matches(text: str, alias: str) -> bool:
-    if alias in CASE_SENSITIVE_ALIASES:
-        token = alias.upper() if alias in {"c", "r"} else "Go"
-        if alias == "c":
-            pattern = r"(?<![a-zA-Z0-9])C(?![a-zA-Z0-9+#])"
-        else:
-            pattern = rf"(?<![a-zA-Z0-9]){re.escape(token)}(?![a-zA-Z0-9])"
-        return bool(re.search(pattern, text))
+    alias_lower = alias.strip().lower()
+    if not alias_lower or alias_lower in IGNORED_SHORT_ALIASES:
+        return False
+
+    if alias_lower in CASE_SENSITIVE_SHORT_PATTERNS:
+        return bool(re.search(CASE_SENSITIVE_SHORT_PATTERNS[alias_lower], text))
 
     pattern = rf"(?<![a-zA-Z0-9]){re.escape(alias)}(?![a-zA-Z0-9])"
     return bool(re.search(pattern, text, flags=re.IGNORECASE))
@@ -61,8 +88,7 @@ def match_keywords(cv_text: str, jd_text: str, sections: dict[str, str]) -> dict
             if name != "header"
         }
         for skill in cv_skills:
-            locs = [name for name, sset in section_skills.items() if skill in sset]
-            skill_locations[skill] = locs
+            skill_locations[skill] = [name for name, sset in section_skills.items() if skill in sset]
 
     if jd_skills:
         matched = sorted(jd_skills & cv_skills)
@@ -73,9 +99,9 @@ def match_keywords(cv_text: str, jd_text: str, sections: dict[str, str]) -> dict
         for skill in matched:
             locs = skill_locations.get(skill, [])
             if not has_real_sections or "experience" in locs or "projects" in locs or "summary" in locs:
-                weighted_hits += 1.0
+                weighted_hits += CORE_SECTION_WEIGHT
             else:
-                weighted_hits += 0.85
+                weighted_hits += NON_CORE_SECTION_WEIGHT
 
         score = round(min(100.0, (weighted_hits / len(jd_skills)) * 100.0))
         mode = "jd_match"
@@ -83,7 +109,7 @@ def match_keywords(cv_text: str, jd_text: str, sections: dict[str, str]) -> dict
         matched = sorted(cv_skills)[:20]
         missing = []
         extra_cv = []
-        score = round(min(100.0, len(cv_skills) * 6.0))
+        score = round(min(100.0, len(cv_skills) * CV_ONLY_SKILL_STEP))
         mode = "cv_only"
 
     return {

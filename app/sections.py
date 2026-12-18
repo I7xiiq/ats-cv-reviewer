@@ -1,6 +1,8 @@
 import re
 import unicodedata
 
+PUA_BULLETS = "\uf0b7\uf0a7\uf0a8\uf0d8\uf076\uf0fc\uf02d\uf06e"
+
 SECTION_ALIASES = {
     "summary": {
         "summary",
@@ -108,6 +110,7 @@ def _collapse_spaced_letters(text: str) -> str:
 def clean_line(line: str) -> str:
     cleaned = unicodedata.normalize("NFKC", line)
     cleaned = re.sub(r"[\u200b-\u200f\ufeff\xad]", "", cleaned)
+    cleaned = re.sub(rf"^\s*[{PUA_BULLETS}]\s*", "• ", cleaned)
     cleaned = re.sub(r"[\ue000-\uf8ff]", " ", cleaned)
     cleaned = re.sub(r"\s+", " ", cleaned)
     return cleaned.strip()

@@ -1143,7 +1143,7 @@
             </div>
           </div>
           <p class="side-caption">
-            Combines alias-aware skill matching, TF-IDF context overlap, Harvard/XYZ bullet checks,
+            Combines alias-aware skill matching, sublinear TF cosine overlap, Harvard/XYZ bullet checks,
             and layout parseability into one actionable score.
           </p>
           <p class="side-caption">
@@ -1198,7 +1198,7 @@
           <span class="step-num">STAGE 04</span>
           <h3 class="step-title">Rules &amp; Scoring</h3>
           <p class="step-desc">
-            Audits action verbs, quantified metrics, and TF-IDF similarity to compute the final
+            Audits action verbs, quantified metrics, and sublinear TF cosine similarity to compute the final
             score and prioritized edit list.
           </p>
           <span class="step-module">rules.py / matcher.py / scorer.py</span>

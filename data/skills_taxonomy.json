@@ -1,5 +1,5 @@
 {
-  "Python": ["python", "py"],
+  "Python": ["python"],
   "C++": ["c++", "cpp"],
   "C#": ["c#", "csharp"],
   "C": ["c"],

@@ -1,13 +1,20 @@
+import logging
 import os
+import shutil
 import tempfile
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import RequestEntityTooLarge
 
-from app.parser import extract_text_from_pdf
+from app.parser import PDF_MAGIC, InvalidPDFError, extract_text_from_pdf
 from app.scorer import run_ats_review
 from app.sections import get_section_status, split_into_sections
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
+)
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
@@ -38,7 +45,13 @@ def analyze():
     try:
         with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
             temp_path = tmp.name
-        uploaded.save(temp_path)
+            first_bytes = uploaded.stream.read(len(PDF_MAGIC))
+            if not first_bytes:
+                return jsonify({"error": "Uploaded file is empty."}), 400
+            if first_bytes != PDF_MAGIC:
+                return jsonify({"error": "Invalid PDF file: file content does not start with %PDF-."}), 400
+            tmp.write(first_bytes)
+            shutil.copyfileobj(uploaded.stream, tmp)
 
         parsed = extract_text_from_pdf(temp_path)
         sections = split_into_sections(parsed["text"])
@@ -58,6 +71,7 @@ def analyze():
             "page_count": parsed["page_count"],
             "image_count": parsed["image_count"],
             "is_scanned": parsed["is_scanned"],
+            "is_multi_column": parsed["is_multi_column"],
             "cv_word_count": len(parsed["text"].split()),
             "jd_word_count": len(jd_text.split()),
             "found_sections": status["found"],
@@ -66,12 +80,20 @@ def analyze():
             "raw_text_preview": parsed["text"][:600],
             "review": review,
         })
+    except InvalidPDFError as exc:
+        app.logger.warning("Rejected invalid PDF (%s): %s", uploaded.filename, exc)
+        return jsonify({"error": str(exc)}), 400
     except Exception:
-        return jsonify({"error": "Could not read this PDF. Check if it is corrupted or password-protected."}), 400
+        app.logger.exception("Unexpected error during /analyze")
+        return jsonify({"error": "Internal server error while analyzing the resume."}), 500
     finally:
         if temp_path and os.path.exists(temp_path):
-            os.remove(temp_path)
+            try:
+                os.remove(temp_path)
+            except OSError:
+                app.logger.warning("Could not delete temp file: %s", temp_path)
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=True)
+    debug_mode = os.getenv("FLASK_DEBUG", "0") == "1"
+    app.run(host="127.0.0.1", port=5000, debug=debug_mode)

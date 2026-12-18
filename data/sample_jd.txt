@@ -1,0 +1,10 @@
+Job Title: Machine Learning & Python Backend Engineer
+
+We are seeking a Machine Learning and Python Backend Engineer to build scalable NLP and RAG applications in production.
+
+Responsibilities:
+- Design and maintain REST APIs using Python, FastAPI, or Flask backed by PostgreSQL and Redis caching.
+- Build and fine-tune NLP and machine learning models using PyTorch, scikit-learn, Hugging Face Transformers, and LangChain.
+- Process datasets using Pandas and NumPy, and track experiments using MLflow.
+- Containerize and deploy services with Docker, Git, GitHub Actions, CI/CD, and AWS on Linux.
+- Maintain high reliability through pytest and automated Unit Testing.

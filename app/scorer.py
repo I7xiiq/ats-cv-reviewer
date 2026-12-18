@@ -2,13 +2,28 @@ from app.keywords import match_keywords
 from app.matcher import compute_jd_similarity
 from app.rules import audit_resume_rules
 
+# Heuristic scoring weights — not yet calibrated on a labeled CV benchmark
+WEIGHT_KEYWORDS = 0.35
+WEIGHT_CONTEXT = 0.25
+WEIGHT_IMPACT = 0.20
+WEIGHT_STRUCTURE = 0.20
+
+CV_ONLY_WEIGHT_IMPACT = 0.50
+CV_ONLY_WEIGHT_STRUCTURE = 0.35
+CV_ONLY_WEIGHT_KEYWORDS = 0.15
+
+STRONG_MATCH_THRESHOLD = 80
+GOOD_MATCH_THRESHOLD = 60
+MODERATE_MATCH_THRESHOLD = 40
+LOW_SIMILARITY_NOTE_THRESHOLD = 55
+
 
 def _get_verdict(score: int) -> str:
-    if score >= 80:
+    if score >= STRONG_MATCH_THRESHOLD:
         return "STRONG MATCH"
-    if score >= 60:
+    if score >= GOOD_MATCH_THRESHOLD:
         return "GOOD MATCH"
-    if score >= 40:
+    if score >= MODERATE_MATCH_THRESHOLD:
         return "MODERATE MATCH"
     return "LOW MATCH"
 
@@ -123,7 +138,7 @@ def _build_recommendations(
             "detail": f"Repeated adjacent word(s) detected: {', '.join(rules['repeated_words'])}.",
         })
 
-    if kw["mode"] == "jd_match" and sim["score"] is not None and sim["score"] < 55:
+    if kw["mode"] == "jd_match" and sim["score"] is not None and sim["score"] < LOW_SIMILARITY_NOTE_THRESHOLD:
         recs.append({
             "priority": "MEDIUM",
             "category": "Alignment",
@@ -143,27 +158,27 @@ def run_ats_review(parsed: dict, sections: dict[str, str], section_status: dict,
 
     if kw["mode"] == "jd_match" and sim["score"] is not None:
         overall = round(
-            0.35 * kw["score"]
-            + 0.25 * sim["score"]
-            + 0.20 * rules["impact_score"]
-            + 0.20 * rules["structure_score"]
+            WEIGHT_KEYWORDS * kw["score"]
+            + WEIGHT_CONTEXT * sim["score"]
+            + WEIGHT_IMPACT * rules["impact_score"]
+            + WEIGHT_STRUCTURE * rules["structure_score"]
         )
         breakdown = [
-            {"label": "Keyword & Skill Match", "weight": "35%", "score": kw["score"]},
-            {"label": "Context & JD Match (TF-IDF)", "weight": "25%", "score": sim["score"]},
-            {"label": "Impact & XYZ Bullets", "weight": "20%", "score": rules["impact_score"]},
-            {"label": "Parsing & Section Structure", "weight": "20%", "score": rules["structure_score"]},
+            {"label": "Keyword & Skill Match", "weight": f"{int(WEIGHT_KEYWORDS * 100)}%", "score": kw["score"]},
+            {"label": "Context & JD Match (TF Cosine)", "weight": f"{int(WEIGHT_CONTEXT * 100)}%", "score": sim["score"]},
+            {"label": "Impact & XYZ Bullets", "weight": f"{int(WEIGHT_IMPACT * 100)}%", "score": rules["impact_score"]},
+            {"label": "Parsing & Section Structure", "weight": f"{int(WEIGHT_STRUCTURE * 100)}%", "score": rules["structure_score"]},
         ]
     else:
         overall = round(
-            0.50 * rules["impact_score"]
-            + 0.35 * rules["structure_score"]
-            + 0.15 * kw["score"]
+            CV_ONLY_WEIGHT_IMPACT * rules["impact_score"]
+            + CV_ONLY_WEIGHT_STRUCTURE * rules["structure_score"]
+            + CV_ONLY_WEIGHT_KEYWORDS * kw["score"]
         )
         breakdown = [
-            {"label": "Impact & XYZ Bullets", "weight": "50%", "score": rules["impact_score"]},
-            {"label": "Parsing & Section Structure", "weight": "35%", "score": rules["structure_score"]},
-            {"label": "Skill Coverage (No JD)", "weight": "15%", "score": kw["score"]},
+            {"label": "Impact & XYZ Bullets", "weight": f"{int(CV_ONLY_WEIGHT_IMPACT * 100)}%", "score": rules["impact_score"]},
+            {"label": "Parsing & Section Structure", "weight": f"{int(CV_ONLY_WEIGHT_STRUCTURE * 100)}%", "score": rules["structure_score"]},
+            {"label": "Skill Coverage (No JD)", "weight": f"{int(CV_ONLY_WEIGHT_KEYWORDS * 100)}%", "score": kw["score"]},
         ]
 
     recommendations = _build_recommendations(parsed, section_status, kw, rules, sim)
