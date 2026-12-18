@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIGNALCV — ATS Resume Reviewer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #faf8f4;
+      --surface-alt: #ece8de;
+      --ink: #0b0b0b;
+      --muted: #4b4943;
+      --subtle: #78746c;
+      --border: #d5d0c5;
+      --border-strong: #0b0b0b;
+      --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .signature-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding: 4px 10px;
+      border: 1px solid var(--ink);
+      background-color: var(--surface);
+      white-space: nowrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .hero {
+      padding: 72px 0 56px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background-color: var(--ink);
+      display: inline-block;
+    }
+
+    .site-title {
+      font-size: clamp(3.4rem, 10vw, 7.2rem);
+      font-weight: 900;
+      letter-spacing: -0.045em;
+      line-height: 0.94;
+      text-transform: uppercase;
+      color: var(--ink);
+      margin-bottom: 28px;
+    }
+
+    .hero-bottom {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 40px;
+      align-items: end;
+    }
+
+    .site-description {
+      font-size: 1.15rem;
+      line-height: 1.65;
+      color: var(--muted);
+      max-width: 58ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px 26px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      border: 1px solid var(--ink);
+    }
+
+    .btn-primary {
+      background-color: var(--ink);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.86;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--ink);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--surface-alt);
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .spec-item {
+      padding: 26px 20px 26px 0;
+      border-right: 1px solid var(--border);
+    }
+
+    .spec-item:not(:first-child) {
+      padding-left: 24px;
+    }
+
+    .spec-item:last-child {
+      border-right: none;
+    }
+
+    .spec-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    .spec-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--subtle);
+    }
+
+    section {
+      padding: 68px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 36px;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--subtle);
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: clamp(1.7rem, 3.2vw, 2.35rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .section-note {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 40ch;
+    }
+
+    .analyzer-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .analyzer-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 32px;
+    }
+
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .field-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .field label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .field-meta {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--subtle);
+    }
+
+    .upload-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 24px;
+      background-color: var(--bg);
+      border: 1px dashed var(--ink);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-style 0.15s ease;
+    }
+
+    .upload-box:hover,
+    .upload-box.drag-active {
+      background-color: var(--surface-alt);
+      border-style: solid;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .upload-text {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .upload-hint {
+      font-size: 0.8rem;
+      color: var(--subtle);
+    }
+
+    .upload-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .upload-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 7px 12px;
+      border: 1px solid var(--ink);
+      background-color: var(--surface);
+      white-space: nowrap;
+    }
+
+    .clear-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      background-color: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: none;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .preset-btn:hover,
+    .preset-btn.active {
+      border-color: var(--ink);
+      color: var(--ink);
+      background-color: var(--surface-alt);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 195px;
+      padding: 16px 18px;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.94rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus {
+      border-color: var(--ink);
+    }
+
+    textarea::placeholder {
+      color: #878278;
+    }
+
+    .submit-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .status-note {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--subtle);
+    }
+
+    .preview-panel {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background-color: var(--bg);
+      border: 1px solid var(--ink);
+    }
+
+    .preview-panel.visible {
+      display: block;
+    }
+
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .preview-badge {
+      padding: 3px 8px;
+      background-color: var(--ink);
+      color: var(--bg);
+      font-size: 0.66rem;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .preview-kv {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+
+    .preview-k {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .preview-v {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: break-word;
+    }
+
+    .preview-message {
+      font-size: 0.85rem;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .side-panel {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .side-heading {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .weight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .weight-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .weight-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .weight-pct {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .weight-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--surface-alt);
+    }
+
+    .weight-fill {
+      height: 100%;
+      background-color: var(--ink);
+    }
+
+    .side-caption {
+      font-size: 0.82rem;
+      color: var(--subtle);
+      line-height: 1.55;
+    }
+
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+    }
+
+    .step-card {
+      padding: 28px 24px;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-card:last-child {
+      border-right: none;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--subtle);
+      letter-spacing: 0.08em;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+    }
+
+    .step-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .step-module {
+      margin-top: auto;
+      padding-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink);
+      border-top: 1px solid var(--border);
+    }
+
+    .checks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .check-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--subtle);
+    }
+
+    .check-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .check-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .footer {
+      padding: 36px 0 52px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .footer-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-title {
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    .footer-copy {
+      font-size: 0.84rem;
+      color: var(--subtle);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .footer-links a {
+      border-bottom: 1px solid transparent;
+    }
+
+    .footer-links a:hover {
+      border-bottom-color: var(--ink);
+    }
+
+    @media (max-width: 960px) {
+      .hero-bottom,
+      .analyzer-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-actions {
+        justify-content: flex-start;
+      }
+
+      .spec-strip,
+      .pipeline-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .spec-item:nth-child(2) {
+        border-right: none;
+      }
+
+      .spec-item:nth-child(3) {
+        padding-left: 0;
+        border-top: 1px solid var(--border);
+      }
+
+      .spec-item:nth-child(4) {
+        border-top: 1px solid var(--border);
+      }
+
+      .step-card:nth-child(2) {
+        border-right: none;
+      }
+
+      .step-card:nth-child(3),
+      .step-card:nth-child(4) {
+        border-top: 1px solid var(--border);
+      }
+
+      .checks-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell {
+        padding: 0 18px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .hero {
+        padding: 48px 0 40px;
+      }
+
+      .spec-strip,
+      .pipeline-grid,
+      .checks-grid,
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .spec-item,
+      .step-card {
+        border-right: none;
+        padding-left: 0 !important;
+      }
+
+      .spec-item:not(:first-child),
+      .step-card:not(:first-child) {
+        border-top: 1px solid var(--border);
+      }
+
+      .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .analyzer-card,
+      .side-panel {
+        padding: 22px;
+      }
+
+      .upload-box {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <nav class="topbar">
+      <div class="brand-mark">
+        <span class="brand-name">SIGNALCV</span>
+        <span class="signature-tag">BY|AHMED MAGD</span>
+      </div>
+      <div class="nav-links">
+        <a href="#analyzer">Analyzer</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#checks">Checks</a>
+        <a href="https://github.com/I7xiiq/ats-cv-reviewer" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <div class="hero-eyebrow">
+        <span>ATS Intelligence Tool</span>
+        <span class="dot"></span>
+        <span>Built for Tech &amp; AI Roles</span>
+        <span class="dot"></span>
+        <span>BY|AHMED MAGD</span>
+      </div>
+      <h1 class="site-title">SIGNALCV</h1>
+      <div class="hero-bottom">
+        <p class="site-description">
+          A modular ATS resume reviewer engineered for software, data, and AI candidates.
+          Parse PDF layout blocks cleanly, audit section completeness, match technical skills
+          against real job descriptions, and tighten impact bullets with Harvard and Google XYZ rules.
+        </p>
+        <div class="hero-actions">
+          <a href="#analyzer" class="btn-primary">Analyze Resume</a>
+          <a href="#pipeline" class="btn-secondary">How It Works</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="spec-strip">
+      <div class="spec-item">
+        <div class="spec-value">06</div>
+        <div class="spec-label">ATS Audit Dimensions</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-value">PYMUPDF</div>
+        <div class="spec-label">Block-Level PDF Engine</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-value">XYZ</div>
+        <div class="spec-label">Harvard Bullet Rules</div>
+      </div>
+      <div class="spec-item">
+        <div class="spec-value">LOCAL</div>
+        <div class="spec-label">Private File Processing</div>
+      </div>
+    </div>
+
+    <section id="analyzer">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Workspace</p>
+          <h2 class="section-title">Resume &amp; Job Match</h2>
+        </div>
+        <p class="section-note">
+          Drop your PDF resume and paste a target job description to validate your inputs before
+          wiring up the Python scoring engine.
+        </p>
+      </div>
+
+      <div class="analyzer-layout">
+        <div class="analyzer-card">
+          <form class="form-stack" id="reviewForm">
+            <div class="field">
+              <div class="field-top">
+                <label for="cvFile">Resume File (PDF)</label>
+                <span class="field-meta" id="fileMeta">Single-column PDF recommended</span>
+              </div>
+              <label class="upload-box" id="dropZone" for="cvFile">
+                <div class="upload-info">
+                  <span class="upload-text" id="fileLabel">Drop your PDF resume here or click to browse</span>
+                  <span class="upload-hint" id="fileHint">Text-based PDFs parse most accurately. Max preview check: 10 MB.</span>
+                </div>
+                <div class="upload-actions">
+                  <button type="button" class="clear-btn" id="clearFileBtn">Remove</button>
+                  <span class="upload-tag">Choose PDF</span>
+                </div>
+                <input type="file" id="cvFile" accept=".pdf,application/pdf" />
+              </label>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="jdText">Target Job Description</label>
+                <span class="field-meta" id="wordCount">0 words</span>
+              </div>
+              <div class="preset-row">
+                <span class="preset-label">Try sample JD:</span>
+                <button type="button" class="preset-btn" data-preset="ml">AI / ML Intern</button>
+                <button type="button" class="preset-btn" data-preset="data">Data Analyst</button>
+                <button type="button" class="preset-btn" data-preset="backend">Python Backend</button>
+              </div>
+              <textarea
+                id="jdText"
+                placeholder="Paste the full job requirements, responsibilities, and preferred tech stack here..."
+              ></textarea>
+            </div>
+
+            <div class="submit-row">
+              <button type="submit" class="btn-primary">Run ATS Analysis</button>
+              <span class="status-note" id="inlineStatus">Frontend ready — Python API integration next.</span>
+            </div>
+          </form>
+
+          <div class="preview-panel" id="previewPanel">
+            <div class="preview-head">
+              <span>Input Validation Summary</span>
+              <span class="preview-badge" id="previewBadge">READY</span>
+            </div>
+            <div class="preview-grid">
+              <div class="preview-kv">
+                <div class="preview-k">Resume File</div>
+                <div class="preview-v" id="summaryFile">-</div>
+              </div>
+              <div class="preview-kv">
+                <div class="preview-k">File Size</div>
+                <div class="preview-v" id="summarySize">-</div>
+              </div>
+              <div class="preview-kv">
+                <div class="preview-k">JD Word Count</div>
+                <div class="preview-v" id="summaryWords">0 words</div>
+              </div>
+              <div class="preview-kv">
+                <div class="preview-k">Pipeline Stage</div>
+                <div class="preview-v">UI Preview Mode</div>
+              </div>
+            </div>
+            <p class="preview-message" id="previewMessage"></p>
+          </div>
+        </div>
+
+        <aside class="side-panel">
+          <h3 class="side-heading">Planned Scoring Weights</h3>
+          <div class="weight-list">
+            <div class="weight-item">
+              <div class="weight-row">
+                <span>Keyword &amp; Skill Match</span>
+                <span class="weight-pct">35%</span>
+              </div>
+              <div class="weight-track">
+                <div class="weight-fill" style="width: 35%;"></div>
+              </div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-row">
+                <span>Semantic JD Similarity</span>
+                <span class="weight-pct">25%</span>
+              </div>
+              <div class="weight-track">
+                <div class="weight-fill" style="width: 25%;"></div>
+              </div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-row">
+                <span>Impact &amp; XYZ Bullets</span>
+                <span class="weight-pct">20%</span>
+              </div>
+              <div class="weight-track">
+                <div class="weight-fill" style="width: 20%;"></div>
+              </div>
+            </div>
+            <div class="weight-item">
+              <div class="weight-row">
+                <span>Parsing &amp; Section Structure</span>
+                <span class="weight-pct">20%</span>
+              </div>
+              <div class="weight-track">
+                <div class="weight-fill" style="width: 20%;"></div>
+              </div>
+            </div>
+          </div>
+          <p class="side-caption">
+            Scores combine deterministic skill matching with embedding-based similarity so strong
+            technical phrasing counts even when exact keywords vary across job postings.
+          </p>
+          <p class="side-caption">
+            <strong>Status:</strong> PDF parsing and section segmentation modules are implemented.
+            Keyword matching, XYZ checks, and API endpoints connect directly to this view.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="pipeline">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Architecture</p>
+          <h2 class="section-title">Four-Stage Review Pipeline</h2>
+        </div>
+        <p class="section-note">
+          Each module isolates one step of how applicant tracking systems read, segment, and rank
+          candidate resumes.
+        </p>
+      </div>
+
+      <div class="pipeline-grid">
+        <article class="step-card">
+          <span class="step-num">STAGE 01</span>
+          <h3 class="step-title">PDF Extraction</h3>
+          <p class="step-desc">
+            Reads raw text blocks with coordinates, counts embedded images, and flags scanned
+            image-only PDFs that ATS bots typically drop.
+          </p>
+          <span class="step-module">app/parser.py</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">STAGE 02</span>
+          <h3 class="step-title">Section Split</h3>
+          <p class="step-desc">
+            Normalizes heading aliases into Header, Summary, Education, Experience, Projects, and
+            Skills, then reports missing essentials.
+          </p>
+          <span class="step-module">app/sections.py</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">STAGE 03</span>
+          <h3 class="step-title">Keyword Match</h3>
+          <p class="step-desc">
+            Compares resume sections against a curated tech taxonomy and job description terms,
+            supporting aliases and weighted placement.
+          </p>
+          <span class="step-module">app/keywords.py</span>
+        </article>
+        <article class="step-card">
+          <span class="step-num">STAGE 04</span>
+          <h3 class="step-title">Rules &amp; Scoring</h3>
+          <p class="step-desc">
+            Audits action verbs, quantified metrics, and semantic similarity using sentence
+            embeddings to compute the final report.
+          </p>
+          <span class="step-module">rules.py / matcher.py / scorer.py</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="checks">
+      <div class="section-header">
+        <div>
+          <p class="section-kicker">Evaluation Criteria</p>
+          <h2 class="section-title">What SignalCV Audits</h2>
+        </div>
+        <p class="section-note">
+          Focused checks tailored for computer science, software engineering, data, and AI resumes.
+        </p>
+      </div>
+
+      <div class="checks-grid">
+        <article class="check-card">
+          <span class="check-tag">Check 01</span>
+          <h3 class="check-title">Parseability &amp; Layout</h3>
+          <p class="check-desc">
+            Flags scanned PDFs, excessive embedded images, and reading-order issues that break
+            automated parsers on multi-column templates.
+          </p>
+        </article>
+        <article class="check-card">
+          <span class="check-tag">Check 02</span>
+          <h3 class="check-title">Essential Sections</h3>
+          <p class="check-desc">
+            Verifies clear, standard headings for Education, Skills, and Experience or Projects so
+            recruiters and ATS filters classify entries accurately.
+          </p>
+        </article>
+        <article class="check-card">
+          <span class="check-tag">Check 03</span>
+          <h3 class="check-title">Alias-Aware Keywords</h3>
+          <p class="check-desc">
+            Recognizes equivalents like NLP and Natural Language Processing or scikit-learn and
+            sklearn instead of penalizing valid naming variations.
+          </p>
+        </article>
+        <article class="check-card">
+          <span class="check-tag">Check 04</span>
+          <h3 class="check-title">Harvard &amp; XYZ Impact</h3>
+          <p class="check-desc">
+            Checks bullet points for strong action verbs, measurable outcomes (%, latency, accuracy,
+            scale), and clear technical execution details.
+          </p>
+        </article>
+        <article class="check-card">
+          <span class="check-tag">Check 05</span>
+          <h3 class="check-title">Semantic Fit</h3>
+          <p class="check-desc">
+            Uses transformer embeddings to measure conceptual overlap between your project bullets
+            and target role requirements.
+          </p>
+        </article>
+        <article class="check-card">
+          <span class="check-tag">Check 06</span>
+          <h3 class="check-title">Local-First Privacy</h3>
+          <p class="check-desc">
+            Personal PDF resumes stay excluded via .gitignore and are meant to be processed locally
+            without storing personal contact details in the repo.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <div class="footer-brand">
+          <span class="footer-title">SIGNALCV</span>
+          <span class="signature-tag">BY|AHMED MAGD</span>
+        </div>
+        <p class="footer-copy">
+          Modular ATS resume analyzer built with Python, PyMuPDF, and NLP for tech &amp; AI roles.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="#analyzer">Analyzer</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="https://github.com/I7xiiq/ats-cv-reviewer" target="_blank" rel="noopener noreferrer">Source Code</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const sampleJDs = {
+      ml: "We are seeking a Machine Learning Intern with hands-on experience in Python, PyTorch or TensorFlow, scikit-learn, and data preprocessing. You will build and evaluate NLP and computer vision models, run exploratory data analysis using NumPy and Pandas, track experiments, and communicate model accuracy and latency metrics clearly. Familiarity with Git, SQL, and Docker is a plus.",
+      data: "Looking for a Data Analyst proficient in SQL, Python (Pandas, NumPy), and data visualization tools to clean messy datasets, define business KPIs, conduct customer segmentation (RFM), and deliver actionable dashboards. Experience with statistical testing, Excel, and presenting insights to stakeholders is strongly preferred.",
+      backend: "Seeking a Python Backend Developer experienced in building REST APIs with FastAPI or Flask, relational databases (PostgreSQL or SQL), caching with Redis, Docker containerization, and clean modular architecture. Strong Git workflow, unit testing, and problem-solving skills are required."
+    };
+
+    const cvInput = document.getElementById("cvFile");
+    const dropZone = document.getElementById("dropZone");
+    const fileLabel = document.getElementById("fileLabel");
+    const fileHint = document.getElementById("fileHint");
+    const fileMeta = document.getElementById("fileMeta");
+    const clearFileBtn = document.getElementById("clearFileBtn");
+    const jdText = document.getElementById("jdText");
+    const wordCount = document.getElementById("wordCount");
+    const presetButtons = document.querySelectorAll(".preset-btn");
+    const form = document.getElementById("reviewForm");
+    const inlineStatus = document.getElementById("inlineStatus");
+    const previewPanel = document.getElementById("previewPanel");
+    const previewBadge = document.getElementById("previewBadge");
+    const summaryFile = document.getElementById("summaryFile");
+    const summarySize = document.getElementById("summarySize");
+    const summaryWords = document.getElementById("summaryWords");
+    const previewMessage = document.getElementById("previewMessage");
+
+    let selectedFile = null;
+
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+    }
+
+    function countWords(text) {
+      const cleaned = text.trim();
+      return cleaned ? cleaned.split(/\s+/).length : 0;
+    }
+
+    function updateWordCount() {
+      const count = countWords(jdText.value);
+      wordCount.textContent = count + (count === 1 ? " word" : " words");
+    }
+
+    function applyFile(file) {
+      if (!file) return;
+      if (!file.name.toLowerCase().endsWith(".pdf")) {
+        inlineStatus.textContent = "Only PDF files are supported right now.";
+        return;
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        inlineStatus.textContent = "File exceeds the 10 MB preview check.";
+        return;
+      }
+      selectedFile = file;
+      fileLabel.textContent = file.name;
+      fileHint.textContent = "PDF attached and ready for parsing (" + formatBytes(file.size) + ").";
+      fileMeta.textContent = "Valid PDF selected";
+      clearFileBtn.style.display = "inline-block";
+      inlineStatus.textContent = "Resume loaded. Add a job description and run preview.";
+    }
+
+    function clearFile(e) {
+      if (e) e.stopPropagation();
+      e.preventDefault();
+      selectedFile = null;
+      cvInput.value = "";
+      fileLabel.textContent = "Drop your PDF resume here or click to browse";
+      fileHint.textContent = "Text-based PDFs parse most accurately. Max preview check: 10 MB.";
+      fileMeta.textContent = "Single-column PDF recommended";
+      clearFileBtn.style.display = "none";
+      previewPanel.classList.remove("visible");
+      inlineStatus.textContent = "Resume removed.";
+    }
+
+    cvInput.addEventListener("change", () => {
+      applyFile(cvInput.files[0]);
+    });
+
+    clearFileBtn.addEventListener("click", clearFile);
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("drag-active");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("drag-active");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("drag-active");
+      const file = e.dataTransfer.files[0];
+      applyFile(file);
+    });
+
+    jdText.addEventListener("input", () => {
+      presetButtons.forEach((btn) => btn.classList.remove("active"));
+      updateWordCount();
+    });
+
+    presetButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-preset");
+        if (sampleJDs[key]) {
+          jdText.value = sampleJDs[key];
+          presetButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          updateWordCount();
+          inlineStatus.textContent = "Sample job description loaded.";
+        }
+      });
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const words = countWords(jdText.value);
+
+      if (!selectedFile) {
+        previewPanel.classList.add("visible");
+        previewBadge.textContent = "MISSING PDF";
+        summaryFile.textContent = "None selected";
+        summarySize.textContent = "-";
+        summaryWords.textContent = words + (words === 1 ? " word" : " words");
+        previewMessage.textContent = "Upload a PDF resume first so the parser module can inspect its text blocks and section headers.";
+        inlineStatus.textContent = "Please attach a PDF resume first.";
+        return;
+      }
+
+      previewPanel.classList.add("visible");
+      previewBadge.textContent = words > 0 ? "INPUTS READY" : "NO JD";
+      summaryFile.textContent = selectedFile.name;
+      summarySize.textContent = formatBytes(selectedFile.size);
+      summaryWords.textContent = words + (words === 1 ? " word" : " words");
+
+      if (words === 0) {
+        previewMessage.textContent = "Your PDF is validated, and no job description was pasted yet. Once the Python backend is connected, structure and XYZ checks can still run, while keyword and semantic matching require a target JD.";
+      } else {
+        previewMessage.textContent = "Both inputs passed frontend checks. Connect Flask or FastAPI to route this PDF through app/parser.py, app/sections.py, app/keywords.py, app/rules.py, app/matcher.py, and app/scorer.py for live scoring.";
+      }
+
+      inlineStatus.textContent = "Validation complete — ready to connect backend API.";
+    });
+  </script>
+</body>
+</html>
